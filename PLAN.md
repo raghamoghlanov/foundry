@@ -108,7 +108,7 @@ foundry/
 ├─ projects/                    record library: one folder per product
 │  ├─ _index.md                 generated (uv run _tools/index.py projects)
 │  └─ <slug>/
-│     ├─ project.md             frontmatter: status, repo, remote, stack, created
+│     ├─ CONTEXT.md             record frontmatter: status, repo, remote, stack, created
 │     └─ brief.md               00 output
 ├─ _shared/                     factory reference: stable across runs
 │  ├─ foundry.toml              repos_root, roles (implement/review), CLI command templates, caps, timeouts, notify channels
@@ -120,20 +120,22 @@ foundry/
 │        ├─ commands.md         default install/check/build, copied to docs/agents/commands.md
 │        └─ allowlist.toml      commands unattended agents may run for this stack
 ├─ _templates/
-│  ├─ project/                  project.md, brief.md
+│  ├─ project/                  CONTEXT.md, brief.md
 │  ├─ product-repo/             ICM skeleton stamped in 01
 │  │  ├─ AGENTS.md  CLAUDE.md
 │  │  ├─ docs/agents/issue-tracker.md   local-markdown tracker (adapted from Matt's)
 │  │  ├─ docs/agents/domain.md          single-context layout (from Matt's)
 │  │  └─ features/.gitkeep
 │  ├─ feature/                  feature.md, grill.md, run-log.md
-│  └─ ticket/                   ticket.md, review.md
+│  └─ review.md                 review verdict shape (the ticket template lives in the to-tickets skill)
 ├─ .agents/skills/              vendored skills (see §6) + UPSTREAM.md + LICENSE-mattpocock
 ├─ .claude/skills -> ../.agents/skills
 ├─ _tools/
 │  ├─ status.py                 boot report across all projects
 │  ├─ new_project.py            stamp projects/<slug>/ from _templates/project
 │  ├─ create_repo.py            stamp product-repo, git init, first commit, gh repo create --private --push
+│  ├─ new_feature.py            stamp features/<f>/ from _templates/feature
+│  ├─ set_status.py             change a status line, commit, push (stages and unblock use it)
 │  ├─ check_repo.py             run install/check/build from commands.md, write the verdict
 │  ├─ run_tickets.py            the 05/06 loop
 │  ├─ notify.py                 macOS now, Telegram later
@@ -194,12 +196,12 @@ blocked_by: ["01", "02"]
 
 ## 5. Stage contracts (what each `CONTEXT.md` says)
 
-Each contract follows the ICM stage template: Inputs (working / reference, exact paths), Process, Outputs, Check. `$FOUNDRY` = foundry root, `$REPO` = product repo path from `projects/<slug>/project.md`. Contracts stay under ~8k tokens with inputs, except 05/06, which read code (that break is written in their contracts).
+Each contract follows the ICM stage template: Inputs (working / reference, exact paths), Process, Outputs, Check. `$FOUNDRY` = foundry root, `$REPO` = product repo path from `projects/<slug>/CONTEXT.md`. Contracts stay under ~8k tokens with inputs, except 05/06, which read code (that break is written in their contracts).
 
 **00_grill_my_idea**
 - Inputs: your idea (chat), `_templates/project/`, `.agents/skills/grill-me/`.
 - Process: `uv run _tools/new_project.py <slug>`; grill until the frontier is empty; write the brief (problem, users, MVP scope, non-goals, project name/slug).
-- Output: `projects/<slug>/brief.md`, `project.md` status `briefing`.
+- Output: `projects/<slug>/brief.md`, `CONTEXT.md` status `briefing`.
 - Check: you approve → project status `active`, feature `mvp` queued for 01.
 
 **01_grill_with_docs**
@@ -274,7 +276,7 @@ From `mattpocock/skills@61703f8`: `productivity/grill-me`, `productivity/grillin
 uv run _tools/run_tickets.py <project> <feature> [--ticket NN]
 
 take .run/lock (refuse if a live loop holds it)
-repo ← projects/<project>/project.md; require clean main; pull
+repo ← projects/<project>/CONTEXT.md; require clean main; pull
 cmds ← $REPO/docs/agents/commands.md; cfg ← _shared/foundry.toml
 loop:
   t ← lowest-numbered ticket with status ready-for-agent and every blocked_by done
