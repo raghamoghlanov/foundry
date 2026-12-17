@@ -1,0 +1,30 @@
+# Foundry configuration: the one home for paths, roles, caps and agent CLIs.
+# Placeholders in cmd: {prompt} {repo} {foundry} {allowlist} (expands to several arguments).
+
+repos_root = "/Users/turbodizel/Home/github"   # new product repos are created here
+github_owner = ""                              # empty: the account `gh` is logged in as
+
+[roles]
+implement = "claude"   # who writes the code (05)
+review = "claude"      # who reviews it (06); set to "codex" or "agy" for a second opinion
+
+[caps]
+implement_attempts = 3   # tries to get check + build green
+review_fix_rounds = 2    # fix-and-re-review rounds after a failed review
+agent_timeout_min = 45   # one agent run, wall clock
+
+[cli.claude]
+cmd = ["claude", "-p", "{prompt}", "--add-dir", "{foundry}",
+       "--permission-mode", "acceptEdits", "--allowedTools", "{allowlist}"]
+# Tools every Claude run gets; the stack's commands are added as Bash(<cmd>:*).
+tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "TodoWrite"]
+
+[cli.codex]
+cmd = ["codex", "exec", "-C", "{repo}", "--add-dir", "{foundry}",
+       "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "{prompt}"]
+
+[cli.agy]
+cmd = ["agy", "-p", "{prompt}", "--add-dir", "{foundry}", "--mode", "accept-edits", "--sandbox"]
+
+[notify]
+channels = ["macos"]   # telegram is a follow-up
