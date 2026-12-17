@@ -13,6 +13,12 @@ implement_attempts = 3   # tries to get check + build green
 review_fix_rounds = 2    # fix-and-re-review rounds after a failed review
 agent_timeout_min = 45   # one agent run, wall clock
 
+[allow]
+# Commands every unattended agent may run, in any stack. Each stack adds its own in
+# _shared/stacks/<stack>/allowlist.toml. Agents never push, merge or reset: the runner does.
+commands = ["git add", "git commit", "git status", "git diff", "git log", "git show",
+            "git rev-parse", "git ls-files", "git rm", "git mv", "ls", "mkdir"]
+
 [cli.claude]
 cmd = ["claude", "-p", "{prompt}", "--add-dir", "{foundry}",
        "--permission-mode", "acceptEdits", "--allowedTools", "{allowlist}"]
