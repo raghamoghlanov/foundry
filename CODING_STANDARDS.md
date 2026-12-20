@@ -28,7 +28,7 @@ How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `
 - Let unexpected errors crash with their traceback. Never catch a bare `Exception`.
 
 ## Testing
-- `uv run pytest` passes, and `uv run _tools/links.py` reports 0 broken.
+- `uv run pytest` and `uv run ruff check` pass, and `uv run _tools/links.py` reports 0 broken.
 - Every behaviour change or bug fix comes with a test that fails without it.
 - A test of a tool runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
 
