@@ -4,36 +4,47 @@
 
 Writes projects/<slug>/check.md: line 1 is `pass` or `fail: <why>`. Exit code 0 on pass, 1 on fail.
 """
-import argparse
+from foundry_lib.clock import now
+from foundry_lib.command_line import create_parser, run_tool
+from foundry_lib.processes import last_lines
+from foundry_lib.projects import Project, load_project
+from foundry_lib.repo_checks import CheckResult, load_check_commands, run_checks
 
-from foundry_lib import commands, main_guard, now, project, run
+SHOWN_OUTPUT_LINES = 60
 
 
-def tail(text: str, n: int = 60) -> str:
-    lines = text.strip().splitlines()
-    return "\n".join(lines[-n:])
+def decide_verdict(results: list[CheckResult]) -> str:
+    last_result = results[-1]  # the checks stop at the first failure, so only the last one can fail
+    if last_result.passed:
+        return "pass"
+    return f"fail: `{last_result.command}` exited {last_result.exit_code}"
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("slug")
-    a = ap.parse_args()
-    p = project(a.slug)
-    cmds = commands(p.repo)
-    verdict, parts = "pass", []
-    for key in ("install", "check", "build"):
-        res = run(cmds[key], cwd=p.repo, check=False, shell=True)
-        ok = res.returncode == 0
-        parts.append(f"## {key}: `{cmds[key]}` → {'ok' if ok else f'exit {res.returncode}'}\n\n```\n{tail(res.stdout + res.stderr)}\n```")
-        if not ok:
-            verdict = f"fail: `{cmds[key]}` exited {res.returncode}"
-            break
-    out = p.record.parent / "check.md"
-    out.write_text(f"{verdict}\n# Scaffold check: {a.slug}\n\nRun {now()} in `{p.repo}`.\n\n" + "\n\n".join(parts) + "\n",
-                   encoding="utf-8")
+def describe_result(result: CheckResult) -> str:
+    outcome = "ok" if result.passed else f"exit {result.exit_code}"
+    output = last_lines(result.output, SHOWN_OUTPUT_LINES)
+    return f"## {result.step}: `{result.command}` → {outcome}\n\n```\n{output}\n```"
+
+
+def write_report(project: Project, verdict: str, results: list[CheckResult]) -> None:
+    sections = "\n\n".join(describe_result(result) for result in results)
+    report = (f"{verdict}\n# Scaffold check: {project.slug}\n\n"
+              f"Run {now()} in `{project.repo}`.\n\n{sections}\n")
+    (project.record.parent / "check.md").write_text(report, encoding="utf-8")
+
+
+def main() -> int:
+    parser = create_parser(__doc__)
+    parser.add_argument("slug")
+    arguments = parser.parse_args()
+
+    project = load_project(arguments.slug)
+    results = list(run_checks(project.repo, load_check_commands(project.repo)))
+    verdict = decide_verdict(results)
+    write_report(project, verdict, results)
     print(verdict)
     return 0 if verdict == "pass" else 1
 
 
 if __name__ == "__main__":
-    main_guard(main)
+    run_tool(main)

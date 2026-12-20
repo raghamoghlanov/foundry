@@ -1,44 +1,68 @@
 """A stand-in agent CLI for tests. Behaviour comes from FAKE_MODE; every call is logged to FAKE_LOG."""
 import json
 import os
-import pathlib
 import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
-prompt = sys.argv[1]
-vals = dict(re.findall(r"^- \{?(\w+)\}? = (.*)$", prompt, re.M))
-mode, repo, tid = vals["mode"], pathlib.Path(vals["repo"]), vals["ticket_id"]
-behaviour = os.environ.get("FAKE_MODE", "good")
-if os.environ.get("FAKE_LOG"):
-    with open(os.environ["FAKE_LOG"], "a") as f:
-        f.write(json.dumps({"mode": mode, "ticket": tid}) + "\n")
+PLACEHOLDER_LINE = re.compile(r"^- \{?(\w+)\}? = (.*)$", re.MULTILINE)
 
 
-def commit(path: str, content: str) -> None:
-    p = repo / path
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content)
-    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
-    subprocess.run(["git", "commit", "-qm", f"{tid}: {path}"], cwd=repo, check=True)
+class FakeAgent:
+    def __init__(self, prompt: str, behaviour: str):
+        placeholders = dict(PLACEHOLDER_LINE.findall(prompt))
+        self.mode = placeholders["mode"]
+        self.repo = Path(placeholders["repo"])
+        self.ticket_id = placeholders["ticket_id"]
+        self.review_file = Path(placeholders["review_out"])
+        self.behaviour = behaviour
+        self.fix_path = f"src/{self.ticket_id}.fixed"
+
+    def run(self) -> None:
+        actions = {"implement": self.implement, "retry": self.implement, "fix": self.fix, "review": self.review}
+        actions[self.mode]()
+        print(f"fake agent: {self.mode} {self.ticket_id} done")
+
+    def implement(self) -> None:
+        if self.behaviour == "nocommit":
+            print("I cannot do this ticket.")
+            sys.exit(0)
+        self.commit(f"src/{self.ticket_id}.txt", f"{self.mode} {time.time_ns()}\n")
+        if self.behaviour == "badcheck" and not (self.repo / "BROKEN").exists():
+            self.commit("BROKEN", "x\n")
+
+    def fix(self) -> None:
+        self.commit(self.fix_path, "fixed\n")
+
+    def review(self) -> None:
+        self.review_file.write_text(f"{self.decide_verdict()}\n# Review: {self.ticket_id}\n")
+
+    def decide_verdict(self) -> str:
+        if self.behaviour == "badreview":
+            return "fail: always wrong"
+        if self.behaviour == "fixable" and not (self.repo / self.fix_path).exists():
+            return "fail: needs a fix"
+        return "pass"
+
+    def commit(self, path: str, content: str) -> None:
+        file = self.repo / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content)
+        subprocess.run(["git", "add", "-A"], cwd=self.repo, check=True)
+        subprocess.run(["git", "commit", "-qm", f"{self.ticket_id}: {path}"], cwd=self.repo, check=True)
 
 
-if mode in ("implement", "retry"):
-    if behaviour == "nocommit":
-        print("I cannot do this ticket.")
-        sys.exit(0)
-    commit(f"src/{tid}.txt", f"{mode} {time.time_ns()}\n")
-    if behaviour == "badcheck" and not (repo / "BROKEN").exists():
-        commit("BROKEN", "x\n")
-elif mode == "fix":
-    commit(f"src/{tid}.fixed", "fixed\n")
-elif mode == "review":
-    if behaviour == "badreview":
-        verdict = "fail: always wrong"
-    elif behaviour == "fixable":
-        verdict = "pass" if (repo / "src" / f"{tid}.fixed").exists() else "fail: needs a fix"
-    else:
-        verdict = "pass"
-    pathlib.Path(vals["review_out"]).write_text(f"{verdict}\n# Review: {tid}\n")
-print(f"fake agent: {mode} {tid} done")
+def log_call(agent: FakeAgent) -> None:
+    log_path = os.environ.get("FAKE_LOG")
+    if not log_path:
+        return
+    with open(log_path, "a") as log:
+        log.write(json.dumps({"mode": agent.mode, "ticket": agent.ticket_id}) + "\n")
+
+
+if __name__ == "__main__":
+    fake_agent = FakeAgent(prompt=sys.argv[1], behaviour=os.environ.get("FAKE_MODE", "good"))
+    log_call(fake_agent)
+    fake_agent.run()

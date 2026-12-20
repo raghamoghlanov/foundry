@@ -4,9 +4,18 @@
 
 The boot routine in AGENTS.md runs this first. Reads status lines only; changes nothing.
 """
-from foundry_lib import feature_dir, lock_holder, main_guard, projects, read_md, tickets
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
 
-STAGE = {
+from foundry_lib.command_line import run_tool
+from foundry_lib.features import list_feature_folders, read_feature_status
+from foundry_lib.frontmatter import read_markdown
+from foundry_lib.projects import Project, load_all_projects
+from foundry_lib.run_lock import read_lock_holder
+from foundry_lib.tickets import Ticket, load_tickets
+
+NEXT_STEP_BY_FEATURE_STATUS = {
     "grilling": "stages/01_grill_with_docs",
     "scaffolding": "stages/02_scaffold_repository",
     "spec": "stages/03_to_spec",
@@ -15,61 +24,99 @@ STAGE = {
 }
 
 
-def blocked_reason(path) -> str:
-    _, body = read_md(path)
-    if "## Blocked" not in body:
-        return ""
-    after = body.split("## Blocked", 1)[1].strip().splitlines()
-    return next((l.strip() for l in after if l.strip() and not l.startswith("#")), "")
+@dataclass
+class Report:
+    needs_owner: list[str] = field(default_factory=list)
+    running: list[str] = field(default_factory=list)
+    in_flight: list[str] = field(default_factory=list)
+    briefing: list[str] = field(default_factory=list)
+    idle: list[str] = field(default_factory=list)
+
+    def sections(self) -> dict[str, list[str]]:
+        """The sections that have something to show, in the order to show them."""
+        all_sections = {
+            "Needs you (ready-for-human)": self.needs_owner,
+            "Running": self.running,
+            "In flight": self.in_flight,
+            "Briefing": self.briefing,
+            "Idle projects": self.idle,
+        }
+        return {title: items for title, items in all_sections.items() if items}
 
 
-def main():
-    needs_you, running, in_flight, briefing, idle = [], [], [], [], []
-    holder = lock_holder()
+def find_blocked_reason(ticket: Ticket) -> str:
+    """The first line of text under the ticket's ## Blocked heading."""
+    _, body = read_markdown(ticket.path)
+    _, _, blocked_section = body.partition("## Blocked")
+    for line in blocked_section.strip().splitlines():
+        if line.strip() and not line.startswith("#"):
+            return line.strip()
+    return "see ticket"
+
+
+def describe_blocked_ticket(feature_name: str, ticket: Ticket) -> str:
+    return f"{feature_name} ticket {ticket.id} {ticket.title}: {find_blocked_reason(ticket)}\n    {ticket.path}"
+
+
+def describe_feature(feature_name: str, status: str, tickets: list[Ticket]) -> str:
+    description = f"{feature_name}: {status} → {NEXT_STEP_BY_FEATURE_STATUS.get(status, '?')}"
+    if not tickets:
+        return description
+    ticket_counts = Counter(ticket.status for ticket in tickets)
+    tally = ", ".join(f"{count} {ticket_status}" for ticket_status, count in ticket_counts.items())
+    return f"{description} [{tally}]"
+
+
+def report_running_loop(report: Report) -> None:
+    holder = read_lock_holder()
     if holder:
-        running.append(f"{holder['project']}/{holder['feature']} (pid {holder['pid']}, since {holder['started']})")
-    for p in projects():
-        status = p.front.get("status")
-        if status == "briefing" and not p.repo.exists():
-            briefing.append(f"{p.slug}: brief in progress → stages/00_grill_my_idea")
-            continue
-        if status == "archived":
-            continue
-        if not (p.repo / "features").is_dir():
-            in_flight.append(f"{p.slug}: no repo yet → stages/01_grill_with_docs")
-            continue
-        active = False
-        for fmd in sorted((p.repo / "features").glob("*/feature.md")):
-            feature = fmd.parent.name
-            fstatus = read_md(fmd)[0].get("status", "?")
-            ts = tickets(feature_dir(p, feature))
-            for t in ts:
-                if t.status == "ready-for-human":
-                    needs_you.append(f"{p.slug}/{feature} ticket {t.id} {t.title}: {blocked_reason(t.path) or 'see ticket'}"
-                                     f"\n    {t.path}")
-            if fstatus != "done":
-                active = True
-                counts = {}
-                for t in ts:
-                    counts[t.status] = counts.get(t.status, 0) + 1
-                tally = ", ".join(f"{n} {s}" for s, n in counts.items())
-                in_flight.append(f"{p.slug}/{feature}: {fstatus} → {STAGE.get(fstatus, '?')}"
-                                 + (f" [{tally}]" if tally else ""))
-        if not active:
-            idle.append(p.slug)
+        report.running.append(
+            f"{holder['project']}/{holder['feature']} (pid {holder['pid']}, since {holder['started']})")
 
-    sections = [("Needs you (ready-for-human)", needs_you), ("Running", running),
-                ("In flight", in_flight), ("Briefing", briefing), ("Idle projects", idle)]
-    shown = False
-    for title, items in sections:
-        if items:
-            shown = True
-            print(f"{title}:")
-            for item in items:
-                print(f"  - {item}")
-    if not shown:
+
+def report_project(report: Report, project: Project) -> None:
+    if project.status == "briefing" and not project.repo.exists():
+        report.briefing.append(f"{project.slug}: brief in progress → stages/00_grill_my_idea")
+        return
+    if project.status == "archived":
+        return
+    if not (project.repo / "features").is_dir():
+        report.in_flight.append(f"{project.slug}: no repo yet → stages/01_grill_with_docs")
+        return
+    feature_statuses = [report_feature(report, project, folder) for folder in list_feature_folders(project)]
+    if all(status == "done" for status in feature_statuses):
+        report.idle.append(project.slug)
+
+
+def report_feature(report: Report, project: Project, feature_folder: Path) -> str:
+    """Add one feature to the report and return its status."""
+    feature_name = f"{project.slug}/{feature_folder.name}"
+    status = read_feature_status(feature_folder) or "?"
+    tickets = load_tickets(feature_folder)
+    report.needs_owner.extend(describe_blocked_ticket(feature_name, ticket)
+                              for ticket in tickets if ticket.status == "ready-for-human")
+    if status != "done":
+        report.in_flight.append(describe_feature(feature_name, status, tickets))
+    return status
+
+
+def print_report(report: Report) -> None:
+    sections = report.sections()
+    if not sections:
         print("No projects yet. Start with a new idea: stages/00_grill_my_idea.")
+    for title, items in sections.items():
+        print(f"{title}:")
+        for item in items:
+            print(f"  - {item}")
+
+
+def main() -> None:
+    report = Report()
+    report_running_loop(report)
+    for project in load_all_projects():
+        report_project(report, project)
+    print_report(report)
 
 
 if __name__ == "__main__":
-    main_guard(main)
+    run_tool(main)

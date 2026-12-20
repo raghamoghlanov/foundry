@@ -1,0 +1,49 @@
+"""Project records: one folder per product under projects/."""
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from foundry_lib.config import ROOT
+from foundry_lib.errors import FoundryError
+from foundry_lib.frontmatter import read_markdown
+from foundry_lib.processes import run
+from foundry_lib.slugs import check_slug
+
+PROJECT_STATUSES = ("briefing", "active", "archived")
+PROJECTS_FOLDER = ROOT / "projects"
+
+
+@dataclass
+class Project:
+    slug: str
+    record: Path
+    fields: dict
+
+    @property
+    def repo(self) -> Path:
+        return Path(self.fields.get("repo", "")).expanduser()
+
+    @property
+    def status(self) -> str | None:
+        return self.fields.get("status")
+
+
+def load_project(slug: str) -> Project:
+    record = PROJECTS_FOLDER / check_slug(slug) / "CONTEXT.md"
+    if not record.exists():
+        raise FoundryError(f"no project record at {record.relative_to(ROOT)}")
+    return _read_record(record)
+
+
+def load_all_projects() -> list[Project]:
+    return [_read_record(record) for record in sorted(PROJECTS_FOLDER.glob("*/CONTEXT.md"))]
+
+
+def reindex_projects() -> None:
+    """Regenerate projects/_index.md with the ICM index script."""
+    run([sys.executable, str(ROOT / "_tools" / "index.py"), "projects"], cwd=ROOT)
+
+
+def _read_record(record: Path) -> Project:
+    fields, _ = read_markdown(record)
+    return Project(slug=record.parent.name, record=record, fields=fields)

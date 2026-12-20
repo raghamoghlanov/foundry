@@ -17,7 +17,7 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | `projects/` | one record per product: brief, repo path, status ([index](projects/_index.md)) |
 | `_shared/` | factory reference: `foundry.toml`, review policy, stack templates |
 | `_templates/` | blank starters the tools stamp out |
-| `_tools/` | scripts, run with `uv run _tools/<name>.py`; `links.py` checks every link |
+| `_tools/` | scripts, run with `uv run _tools/<name>.py`; `links.py` checks every link; shared helpers are in `foundry_lib/`, one topic per file |
 | `.agents/skills/` | vendored skills; `UPSTREAM.md` lists every local edit |
 
 ## Route by what just happened
@@ -38,3 +38,10 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 - The owner never edits tickets or status lines. Stages, the runner and unblock change them, after the owner agrees in chat.
 - In contracts, `{foundry}` is this folder and `{repo}` is the product repo path in `projects/{slug}/CONTEXT.md`.
 - Skills are read from `.agents/skills/<name>/SKILL.md` by path, so every agent can follow them.
+
+## Code style for `_tools/`
+- No single-character names. Names say what a thing is, in full words: `feature_folder`, not `fdir`.
+- No `if` statements inside nested loops. Move the inner work into a named function and return early.
+- One topic per file. Shared helpers go in the `_tools/foundry_lib/` file that owns the topic, or in a new one.
+
+Product repos get the same rules from their stack's `CODING_STANDARDS.md` in `_shared/stacks/`.

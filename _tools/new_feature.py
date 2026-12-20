@@ -4,29 +4,38 @@
 
 Stamps _templates/feature into {repo}/features/<feature>/ with status grilling, commits and pushes.
 """
-import argparse
+from foundry_lib.clock import today
+from foundry_lib.command_line import create_parser, run_tool
+from foundry_lib.config import ROOT
+from foundry_lib.errors import FoundryError
+from foundry_lib.git import commit_all, push
+from foundry_lib.projects import load_project
+from foundry_lib.slugs import check_slug
+from foundry_lib.templates import stamp_template
 
-from foundry_lib import ROOT, FoundryError, check_slug, commit_all, main_guard, project, push, stamp, today
 
+def main() -> None:
+    parser = create_parser(__doc__)
+    parser.add_argument("slug")
+    parser.add_argument("feature")
+    parser.add_argument("--name")
+    arguments = parser.parse_args()
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("slug")
-    ap.add_argument("feature")
-    ap.add_argument("--name")
-    a = ap.parse_args()
-    p = project(a.slug)
-    feature = check_slug(a.feature)
-    if not (p.repo / ".git").exists():
-        raise FoundryError(f"{p.repo} is not a git repo yet: run create_repo.py first")
-    dest = p.repo / "features" / feature
-    name = a.name or feature.replace("-", " ").capitalize()
-    stamp(ROOT / "_templates" / "feature", dest,
-          {"feature_name": name, "slug": a.slug, "date": today()})
-    commit_all(p.repo, f"{feature}: start feature", [str(dest)])
-    push(p.repo)
-    print(f"created {dest} (status grilling)")
+    project = load_project(arguments.slug)
+    feature = check_slug(arguments.feature)
+    if not (project.repo / ".git").exists():
+        raise FoundryError(f"{project.repo} is not a git repo yet: run create_repo.py first")
+
+    feature_folder = project.repo / "features" / feature
+    stamp_template(ROOT / "_templates" / "feature", feature_folder, {
+        "feature_name": arguments.name or feature.replace("-", " ").capitalize(),
+        "slug": project.slug,
+        "date": today(),
+    })
+    commit_all(project.repo, f"{feature}: start feature", [str(feature_folder)])
+    push(project.repo)
+    print(f"created {feature_folder} (status grilling)")
 
 
 if __name__ == "__main__":
-    main_guard(main)
+    run_tool(main)

@@ -139,7 +139,8 @@ foundry/
 │  ├─ check_repo.py             run install/check/build from commands.md, write the verdict
 │  ├─ run_tickets.py            the 05/06 loop
 │  ├─ notify.py                 macOS now, Telegram later
-│  ├─ links.py  index.py        from icm-architect
+│  ├─ links.py  index.py        from icm-architect, rewritten for readability
+│  ├─ foundry_lib/              shared helpers, one topic per file
 │  └─ tests/                    pytest, with a fake agent CLI
 └─ .run/                        gitignored: lock file, raw agent transcripts per ticket attempt
 ```
