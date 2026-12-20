@@ -6,10 +6,10 @@ Skills are read by path (`.agents/skills/<name>/SKILL.md`) so any agent can foll
 
 | Skills | Source | Licence |
 |---|---|---|
-| `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `codebase-design`, `code-review`, `setup-matt-pocock-skills` | `mattpocock/skills` at commit `61703f8f71d668e40369940cc95e0d758d02e67b`, flattened from `skills/<group>/<name>` | MIT, [LICENSE-mattpocock](LICENSE-mattpocock) |
+| `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `codebase-design`, `code-review` | `mattpocock/skills` at commit `61703f8f71d668e40369940cc95e0d758d02e67b`, flattened from `skills/<group>/<name>` | MIT, [LICENSE-mattpocock](LICENSE-mattpocock) |
 | `icm-architect` | the owner's installed copy (`~/.agents/skills/icm-architect`), copied as real files | MIT, [icm-architect/LICENSE](icm-architect/LICENSE) |
 
-`setup-matt-pocock-skills` is kept unedited as the source for tracker templates. Foundry's local tracker lives in `_templates/product-repo/docs/agents/issue-tracker.md`; the GitHub variant here is the starting point for a later move to GitHub Issues.
+`setup-matt-pocock-skills` is not vendored: stage 01 writes that setup from `_templates/product-repo/docs/agents/`, which was adapted from its templates. For a later move to GitHub Issues, start from its [issue-tracker-github.md](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md) at the same commit.
 
 ## Local edits
 

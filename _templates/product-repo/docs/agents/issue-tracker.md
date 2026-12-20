@@ -38,4 +38,4 @@ Write the file at the path above, creating directories as needed. A spec needs n
 Read the file at the referenced path.
 
 ## Moving to GitHub Issues later
-Replace this file with Foundry's `.agents/skills/setup-matt-pocock-skills/issue-tracker-github.md`, and map: `status` → the label of the same name, `blocked_by` → native blocking links, `## Comments` → issue comments.
+Replace this file with Matt Pocock's [issue-tracker-github.md](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md), and map: `status` → the label of the same name, `blocked_by` → native blocking links, `## Comments` → issue comments.

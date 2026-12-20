@@ -256,7 +256,7 @@ On every start, any agent runs `uv run _tools/status.py`, then:
 
 ## 6. Skills to vendor and edits
 
-From `mattpocock/skills@61703f8`: `productivity/grill-me`, `productivity/grilling`, `engineering/grill-with-docs`, `engineering/domain-modeling` (with `ADR-FORMAT.md`, `GLOSSARY-FORMAT.md`), `engineering/to-spec`, `engineering/to-tickets`, `engineering/implement`, `engineering/tdd` (with `mocking.md`, `tests.md`), `engineering/code-review`, `engineering/setup-matt-pocock-skills` (kept for its tracker templates: the GitHub migration source). Plus `icm-architect` from `~/.agents/skills/icm-architect`. Flattened into `.agents/skills/<name>/`.
+From `mattpocock/skills@61703f8`: `productivity/grill-me`, `productivity/grilling`, `engineering/grill-with-docs`, `engineering/domain-modeling` (with `ADR-FORMAT.md`, `GLOSSARY-FORMAT.md`), `engineering/to-spec`, `engineering/to-tickets`, `engineering/implement`, `engineering/tdd` (with `mocking.md`, `tests.md`), `engineering/code-review`. `engineering/setup-matt-pocock-skills` is not vendored; its tracker templates are linked at the pinned commit from `UPSTREAM.md`. Plus `icm-architect` from `~/.agents/skills/icm-architect`. Flattened into `.agents/skills/<name>/`.
 
 | Skill | Edit | Why |
 |---|---|---|
@@ -264,7 +264,7 @@ From `mattpocock/skills@61703f8`: `productivity/grill-me`, `productivity/grillin
 | `to-spec` | input is "the conversation **or the grill file you were given**" | handoff by file |
 | `to-tickets` | hardcoded `.scratch/<feature>/issues/` → "the path in `docs/agents/issue-tracker.md`"; local template uses frontmatter (`id`, `title`, `status`, `blocked_by`) | Foundry paths; runner parses it |
 | `implement` | drop the final "call code-review" step; commit to the current branch only | review runs separately in a fresh context (06) |
-| `setup-matt-pocock-skills/issue-tracker-local.md` | paths → `features/<f>/spec.md`, `features/<f>/tickets/NN-slug.md`; frontmatter status | becomes the product `docs/agents/issue-tracker.md` template |
+| upstream `issue-tracker-local.md` (not vendored) | paths → `features/<f>/spec.md`, `features/<f>/tickets/NN-slug.md`; frontmatter status | becomes the product `docs/agents/issue-tracker.md` template |
 
 `code-review` stays as upstream: the fixed point (`main`), the sequential fallback and the verdict line come from the 06 contract. Each edit is logged in `.agents/skills/UPSTREAM.md` so a later upstream refresh can reapply them.
 
