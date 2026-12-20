@@ -9,8 +9,10 @@ On top of the rules below, the standard is: TypeScript `strict` with no type err
 - Names say what a thing is, in full words: `featureFolder`, not `fdir`.
 
 ## Control flow
-- No `if` statements inside nested loops. Move the inner loop or the decision into a named function.
-- Handle special cases first with an early return, so the main path is not indented.
+`if` statements and loops are fine; deep nesting and long chains are not.
+- Never nest loops three deep.
+- Avoid nesting loops two deep. Prefer moving the inner loop into a named function; keep it only when that would be harder to read.
+- Avoid stacking many `if` / `else if` statements, nested or in a row. Prefer early returns, a lookup table or a named function. One or two simple conditions are fine.
 
 ## Modules and boundaries
 - One topic per file: a file holds only closely related functions. No catch-all `utils`, `helpers` or `lib` file; a folder of that name holds one file per topic.
