@@ -25,7 +25,7 @@ class Ticket:
         return self.path.with_name(self.path.stem + REVIEW_SUFFIX)
 
 
-def normalize_ticket_id(ticket_id) -> str:
+def normalize_ticket_id(ticket_id: str | int) -> str:
     """Ticket ids have at least two digits: 1 becomes "01"."""
     return str(ticket_id).zfill(2)
 

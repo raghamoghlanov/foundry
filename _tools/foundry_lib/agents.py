@@ -23,7 +23,7 @@ class AgentTask:
     review_file: Path | None = None
 
 
-def decode_output(output: bytes | str | None) -> str:
+def _decode_output(output: bytes | str | None) -> str:
     """A timed-out process hands over raw bytes on macOS and Linux, even when text was asked for."""
     if output is None:
         return ""
@@ -59,7 +59,7 @@ class AgentLauncher:
             result = subprocess.run(command, cwd=self.project.repo, text=True, capture_output=True,
                                     timeout=float(self.timeout_minutes) * 60)
         except subprocess.TimeoutExpired as timeout:
-            partial_output = decode_output(timeout.stdout) + decode_output(timeout.stderr)
+            partial_output = _decode_output(timeout.stdout) + _decode_output(timeout.stderr)
             return TIMEOUT_EXIT_CODE, f"{partial_output}\n[timed out after {self.timeout_minutes} min]"
         return result.returncode, result.stdout + result.stderr
 

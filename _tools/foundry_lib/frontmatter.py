@@ -23,7 +23,7 @@ def read_markdown(path: Path) -> tuple[dict, str]:
     return fields, body
 
 
-def set_fields(path: Path, **fields) -> None:
+def set_fields(path: Path, **fields: object) -> None:
     """Change frontmatter fields in place, keeping every other line as written."""
     parts = _split_frontmatter(path.read_text(encoding="utf-8"))
     if parts is None:
@@ -46,7 +46,7 @@ def _split_frontmatter(text: str) -> tuple[str, str] | None:
     return text[start:end], text[end:]
 
 
-def _set_line(lines: list[str], name: str, value) -> None:
+def _set_line(lines: list[str], name: str, value: object) -> None:
     """Replace the line that holds the field, or add one at the end."""
     new_line = f"{name}: {_format_value(value)}"
     for line_number, line in enumerate(lines):
@@ -56,7 +56,7 @@ def _set_line(lines: list[str], name: str, value) -> None:
     lines.append(new_line)
 
 
-def _format_value(value) -> str:
+def _format_value(value: object) -> str:
     if isinstance(value, list):
         return "[" + ", ".join(f'"{item}"' for item in value) + "]"
     text = str(value)

@@ -93,6 +93,7 @@ foundry/
 ├─ CLAUDE.md                    "@AGENTS.md" (one-line pointer)
 ├─ CONTEXT.md                   the pipeline on one screen: stages, statuses, handoffs, broken invariants
 ├─ PLAN.md                      this file (temporary)
+├─ CODING_STANDARDS.md          how the code in _tools/ is written
 ├─ pyproject.toml, uv.lock      uv project for _tools/
 ├─ .gitignore                   .run/, .venv/
 ├─ stages/

@@ -1,0 +1,36 @@
+# Coding standards
+
+How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `uv`. Product repos have their own file, copied from `_shared/stacks/<stack>/`.
+
+## Naming
+- No single-character names, for variables, parameters or comprehensions. Write `[ticket for ticket in tickets if ticket.status == "done"]`, not `[t for t in ts if t.status == "done"]`.
+- Names say what a thing is, in full words: `feature_folder`, not `fdir`.
+
+## Control flow
+`if` statements and loops are fine; deep nesting and long chains are not.
+- Never nest loops three deep.
+- Avoid nesting loops two deep. Prefer moving the inner loop into a named function; keep it only when that would be harder to read.
+- Avoid stacking many `if` / `elif` statements, nested or in a row. Prefer early returns, a lookup table or a named function. One or two simple conditions are fine.
+
+## Modules and boundaries
+- One command per file in `_tools/`. Its docstring says what it does and how to run it, and doubles as its `--help`.
+- Code that several tools share goes in `_tools/foundry_lib/`, one topic per file: a file holds only closely related functions. Put a helper in the file that owns its topic, or start a new one.
+- Import from the file that owns the function (`from foundry_lib.tickets import load_tickets`). `foundry_lib/__init__.py` re-exports nothing.
+- In `foundry_lib`, a leading underscore marks a function or method used only inside its own file.
+- `links.py` and `index.py` use the standard library only and import nothing from `foundry_lib`, so `python -I` can run them.
+
+## Functions
+- Type hints on every parameter and return value, except in tests.
+- A docstring when the name and types do not already say it: what comes back, or why.
+
+## Errors
+- Raise `FoundryError` for a problem the user must fix, with a message that says what is wrong and where. `run_tool` prints it and exits 1.
+- Let unexpected errors crash with their traceback. Never catch a bare `Exception`.
+
+## Testing
+- `uv run pytest` passes, and `uv run _tools/links.py` reports 0 broken.
+- Every behaviour change or bug fix comes with a test that fails without it.
+- A test of a tool runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
+
+## Dependencies
+- Prefer the standard library. Add a package only where it earns its place, as PyYAML does for frontmatter, and ask the owner first.

@@ -38,10 +38,4 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 - The owner never edits tickets or status lines. Stages, the runner and unblock change them, after the owner agrees in chat.
 - In contracts, `{foundry}` is this folder and `{repo}` is the product repo path in `projects/{slug}/CONTEXT.md`.
 - Skills are read from `.agents/skills/<name>/SKILL.md` by path, so every agent can follow them.
-
-## Code style for `_tools/`
-- No single-character names. Names say what a thing is, in full words: `feature_folder`, not `fdir`.
-- No `if` statements inside nested loops. Move the inner work into a named function and return early.
-- One topic per file. Shared helpers go in the `_tools/foundry_lib/` file that owns the topic, or in a new one.
-
-Product repos get the same rules from their stack's `CODING_STANDARDS.md` in `_shared/stacks/`.
+- Changing anything in `_tools/`: follow [CODING_STANDARDS.md](CODING_STANDARDS.md).
