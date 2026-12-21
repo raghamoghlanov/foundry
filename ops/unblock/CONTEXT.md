@@ -6,7 +6,8 @@ One job: understand why a ticket is `ready-for-human`, agree a way forward with 
 - Working (this run): the output of `uv run _tools/status.py`
 - Working (this run): the ticket `{repo}/features/{feature}/tickets/NN-slug.md` (its `## Blocked` section) and `NN-slug.review.md` if present
 - Working (this run): the newest transcripts in `.run/logs/{slug}/{feature}/` for that ticket
-- Reference (every run): `_shared/review-policy.md`, `{repo}/features/{feature}/spec.md`
+- Working (this run): `{repo}/features/{feature}/spec.md`
+- Reference (every run): `_shared/review-policy.md`
 
 Do NOT load: other tickets' transcripts, other projects.
 
