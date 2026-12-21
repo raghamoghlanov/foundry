@@ -76,7 +76,7 @@ class TicketRunner:
         self.max_implement_attempts = int(config["caps"]["implement_attempts"])
         self.max_fix_rounds = int(config["caps"]["review_fix_rounds"])
         self.agents = AgentLauncher(config, self.project, feature)
-        self.logs = ROOT / ".run" / "logs" / slug / feature
+        self.logs = self.project.logs / feature
         self.logs.mkdir(parents=True, exist_ok=True)
 
     # --- the loop -------------------------------------------------------------

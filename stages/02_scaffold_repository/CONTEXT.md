@@ -16,7 +16,7 @@ Do NOT load: other stacks, other projects, the feature's grill notes beyond what
 
 ## Outputs
 - The scaffold in `{repo}`, plus `{repo}/CODING_STANDARDS.md`, `{repo}/docs/agents/commands.md`, `{repo}/.github/workflows/ci.yml`
-- `projects/{slug}/check.md` (written by `check_repo.py`)
+- `.run/logs/{slug}/check.md` (written by `check_repo.py`)
 
 ## Check
-`projects/{slug}/check.md` line 1 is `pass`. Then run `uv run _tools/set_status.py {slug} mvp spec -m "mvp: scaffold"` (commits the scaffold and pushes). After 3 failing runs, stop and show the owner `check.md`.
+`.run/logs/{slug}/check.md` line 1 is `pass`. Then run `uv run _tools/set_status.py {slug} mvp spec -m "mvp: scaffold"` (commits the scaffold and pushes). After 3 failing runs, stop and show the owner `check.md`.

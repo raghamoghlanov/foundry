@@ -24,6 +24,10 @@ class Project:
         return Path(self.fields.get("repo", "")).expanduser()
 
     @property
+    def logs(self) -> Path:
+        return ROOT / ".run" / "logs" / self.slug
+
+    @property
     def status(self) -> str | None:
         return self.fields.get("status")
 

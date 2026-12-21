@@ -2,7 +2,7 @@
 
     uv run _tools/check_repo.py <slug>
 
-Writes projects/<slug>/check.md: line 1 is `pass` or `fail: <why>`. Exit code 0 on pass, 1 on fail.
+Writes .run/logs/<slug>/check.md: line 1 is `pass` or `fail: <why>`. Exit code 0 on pass, 1 on fail.
 """
 from pathlib import Path
 
@@ -38,7 +38,8 @@ def write_report(project: Project, verdict: str, results: list[CheckResult]) -> 
     sections = "\n\n".join(describe_result(result) for result in results)
     report = (f"{verdict}\n# Scaffold check: {project.slug}\n\n"
               f"Run {now()} in `{project.repo}`.\n\n{sections}\n")
-    (project.record.parent / "check.md").write_text(report, encoding="utf-8")
+    project.logs.mkdir(parents=True, exist_ok=True)
+    (project.logs / "check.md").write_text(report, encoding="utf-8")
 
 
 def main() -> int:

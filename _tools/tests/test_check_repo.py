@@ -2,7 +2,7 @@
 
 
 def read_verdict(world) -> str:
-    return (world.root / "projects" / "demo" / "check.md").read_text().splitlines()[0]
+    return (world.root / ".run" / "logs" / "demo" / "check.md").read_text().splitlines()[0]
 
 
 def test_missing_scaffolded_files_fail_the_check(world):

@@ -143,7 +143,7 @@ foundry/
 │  ├─ links.py  index.py        from icm-architect, rewritten for readability
 │  ├─ foundry_lib/              shared helpers, one topic per file
 │  └─ tests/                    pytest, with a fake agent CLI
-└─ .run/                        gitignored: lock file, raw agent transcripts per ticket attempt
+└─ .run/                        gitignored: lock file, scaffold check reports, raw agent transcripts per ticket attempt
 ```
 
 ## 4. Product repo tree
