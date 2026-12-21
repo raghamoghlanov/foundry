@@ -24,8 +24,9 @@ Anything else (web framework, UI library, queue, auth) is decided in 01 and reco
    - `build`: production build (monorepo: `turbo run build`).
    - Never name a script `ci`: `pnpm ci` is pnpm's own clean-install command and would never run it.
 4. Ship one passing test so `check` proves the test runner is wired.
-5. Add `.github/workflows/ci.yml` that runs `install`, `check` and `build` from `docs/agents/commands.md` on every push and pull request.
-6. Copy [CODING_STANDARDS.md](CODING_STANDARDS.md) to the repo root and [commands.md](commands.md) to `docs/agents/commands.md`, adjusting commands only if the ADRs require it.
+5. Keep Biome off markdown (`"files": { "includes": ["**", "!**/*.md"] }`): Foundry rewrites tickets and logs, and their formatting must never fail `check`.
+6. Add `.github/workflows/ci.yml` that runs `install`, `check` and `build` from `docs/agents/commands.md` on every push and pull request.
+7. Copy [CODING_STANDARDS.md](CODING_STANDARDS.md) to the repo root and [commands.md](commands.md) to `docs/agents/commands.md`, adjusting commands only if the ADRs require it.
 
 ## Test database
 A project with a database needs a test-database policy before its first ticket: decide it in 01 (ADR). Default proposal: PostgreSQL in Docker Compose for local runs and as a CI service, with each test run using a fresh schema. Tests must not depend on a developer's local data.
