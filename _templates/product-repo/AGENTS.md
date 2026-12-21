@@ -8,8 +8,8 @@ Work on this repo is driven from Foundry at `{foundry}`. New features start ther
 
 | Path | What it holds |
 |---|---|
-| `docs/agents/commands.md` | the `install`, `check` and `build` commands |
-| `CODING_STANDARDS.md` | how code here is written |
+| `docs/agents/commands.md` | the `install`, `check` and `build` commands (added in stage 02) |
+| `CODING_STANDARDS.md` | how code here is written (added in stage 02) |
 | `GLOSSARY.md` | domain terms (created when the first term is settled) |
 | `docs/adr/` | architecture decisions, `NNNN-slug.md` |
 | `docs/agents/issue-tracker.md` | where specs and tickets live, and the ticket format |

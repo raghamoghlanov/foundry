@@ -12,7 +12,7 @@ Do NOT load: other stacks, other projects, the feature's grill notes beyond what
 1. If `_shared/stacks/{stack}/` does not exist, draft `STACK.md`, `CODING_STANDARDS.md`, `commands.md` and `allowlist.toml` for it, modelled on `_shared/stacks/typescript-node/`, and get the owner's approval before scaffolding. Commit them in Foundry.
 2. Scaffold in `{repo}` following `STACK.md` and the ADRs: official generators where they exist, current stable versions looked up now.
 3. Copy `CODING_STANDARDS.md` to `{repo}/` and `commands.md` to `{repo}/docs/agents/commands.md`. Add the CI workflow `STACK.md` describes.
-4. Run `uv run _tools/check_repo.py {slug}`. On a fail, fix and rerun, at most 3 times.
+4. Run `uv run _tools/check_repo.py {slug}`: it fails if a file from step 3 that `{repo}/AGENTS.md` lists is missing, or if `install`, `check` or `build` fails. On a fail, fix and rerun, at most 3 times.
 
 ## Outputs
 - The scaffold in `{repo}`, plus `{repo}/CODING_STANDARDS.md`, `{repo}/docs/agents/commands.md`, `{repo}/.github/workflows/ci.yml`

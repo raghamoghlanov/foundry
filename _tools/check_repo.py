@@ -1,9 +1,11 @@
-"""Run a product repo's install, check and build commands and record the verdict (stage 02's check).
+"""Confirm scaffolding added its files, run install, check and build, and record the verdict (stage 02's check).
 
     uv run _tools/check_repo.py <slug>
 
 Writes projects/<slug>/check.md: line 1 is `pass` or `fail: <why>`. Exit code 0 on pass, 1 on fail.
 """
+from pathlib import Path
+
 from foundry_lib.clock import now
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.processes import last_lines
@@ -11,6 +13,12 @@ from foundry_lib.projects import Project, load_project
 from foundry_lib.repo_checks import CheckResult, load_check_commands, run_checks
 
 SHOWN_OUTPUT_LINES = 60
+# Listed in every product repo's AGENTS.md as added in stage 02.
+SCAFFOLDED_FILES = ("docs/agents/commands.md", "CODING_STANDARDS.md")
+
+
+def find_missing_files(repo: Path) -> list[str]:
+    return [file for file in SCAFFOLDED_FILES if not (repo / file).is_file()]
 
 
 def decide_verdict(results: list[CheckResult]) -> str:
@@ -39,8 +47,13 @@ def main() -> int:
     arguments = parser.parse_args()
 
     project = load_project(arguments.slug)
-    results = list(run_checks(project.repo, load_check_commands(project.repo)))
-    verdict = decide_verdict(results)
+    missing_files = find_missing_files(project.repo)
+    if missing_files:
+        results = []
+        verdict = f"fail: missing {', '.join(missing_files)}"
+    else:
+        results = list(run_checks(project.repo, load_check_commands(project.repo)))
+        verdict = decide_verdict(results)
     write_report(project, verdict, results)
     print(verdict)
     return 0 if verdict == "pass" else 1
