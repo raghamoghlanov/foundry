@@ -17,11 +17,13 @@ class FakeAgent:
         self.repo = Path(placeholders["repo"])
         self.ticket_id = placeholders["ticket_id"]
         self.review_file = Path(placeholders["review_out"])
+        self.map_file = Path(placeholders["map_out"])
         self.behaviour = behaviour
         self.fix_path = f"src/{self.ticket_id}.fixed"
 
     def run(self) -> None:
-        actions = {"implement": self.implement, "retry": self.implement, "fix": self.fix, "review": self.review}
+        actions = {"implement": self.implement, "retry": self.implement, "fix": self.fix,
+                   "review": self.review, "map": self.map_code}
         actions[self.mode]()
         print(f"fake agent: {self.mode} {self.ticket_id} done")
 
@@ -38,6 +40,16 @@ class FakeAgent:
 
     def review(self) -> None:
         self.review_file.write_text(f"{self.decide_verdict()}\n# Review: {self.ticket_id}\n")
+
+    def map_code(self) -> None:
+        if self.behaviour == "nomap":
+            return
+        (self.repo / "STRAY").write_text("the map agent must not change the repo\n")
+        paths = sorted(str(file.relative_to(self.repo)) for file in (self.repo / "src").iterdir())
+        if self.behaviour == "badmap":
+            paths.append("src/imagined")
+        rows = "".join(f"| `{path}` | something | nothing else |\n" for path in paths)
+        self.map_file.write_text(f"## Code map\n\n| Path | What it holds | Change it with |\n|---|---|---|\n{rows}")
 
     def decide_verdict(self) -> str:
         if self.behaviour == "badreview":

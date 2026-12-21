@@ -7,11 +7,15 @@ github_owner = ""                              # empty: the account `gh` is logg
 [roles]
 implement = "claude"   # who writes the code (05)
 review = "claude"      # who reviews it (06); set to "codex" or "agy" for a second opinion
+map = "claude"         # who redraws the code map when a feature is done (07)
 
 [caps]
 implement_attempts = 3   # tries to get check + build green
 review_fix_rounds = 2    # fix-and-re-review rounds after a failed review
 agent_timeout_min = 45   # one agent run, wall clock
+
+[code_map]
+max_rows = 20   # above this, the runner suggests a full system map instead of one table
 
 [allow]
 # Commands every unattended agent may run, in any stack. Each stack adds its own in

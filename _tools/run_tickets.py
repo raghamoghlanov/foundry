@@ -1,4 +1,4 @@
-"""The 05/06 loop: implement and review every ready ticket of one feature, unattended.
+"""The 05/06 loop: implement and review every ready ticket of one feature, unattended, then map the code (07).
 
     uv run _tools/run_tickets.py <slug> <feature> [--ticket NN]
 
@@ -7,6 +7,8 @@ For each unblocked `ready-for-agent` ticket, lowest id first:
   (up to implement_attempts) → in-review → fresh agent runs stage 06 → pass merges with --no-ff,
   fail goes back to 05 in fix mode (up to review_fix_rounds) → done, or ready-for-human with
   a ## Blocked section and a notification.
+When every ticket is done and main is green, a fresh agent runs stage 07, the runner puts its
+code map into the repo's AGENTS.md, and the feature is done. A bad map never holds a feature back.
 Only this runner changes ticket status, merges and pushes during the loop. One loop at a time
 across all projects (.run/lock). Agent transcripts go to .run/logs/<slug>/<feature>/.
 """
@@ -15,6 +17,7 @@ from pathlib import Path
 
 from foundry_lib.agents import AgentLauncher, AgentTask
 from foundry_lib.clock import now
+from foundry_lib.code_map import extract_code_map, find_code_map_problem, insert_code_map, list_mapped_paths
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.config import ROOT, load_config
 from foundry_lib.errors import FoundryError
@@ -27,6 +30,8 @@ from foundry_lib.repo_checks import load_check_commands, run_checks
 from foundry_lib.run_lock import hold_run_lock
 from foundry_lib.tickets import Ticket, find_ready_tickets, load_tickets, normalize_ticket_id
 from notify import notify
+
+MAP_BRANCH = "foundry-code-map"  # thrown away after stage 07
 
 
 class TicketBlocked(Exception):
@@ -75,6 +80,7 @@ class TicketRunner:
         self.check_commands = load_check_commands(self.repo)
         self.max_implement_attempts = int(config["caps"]["implement_attempts"])
         self.max_fix_rounds = int(config["caps"]["review_fix_rounds"])
+        self.max_map_rows = int(config["code_map"]["max_rows"])
         self.agents = AgentLauncher(config, self.project, feature)
         self.logs = self.project.logs / feature
         self.logs.mkdir(parents=True, exist_ok=True)
@@ -128,12 +134,57 @@ class TicketRunner:
                    f"All tickets merged but main is red: see {failed_check.name}")
             say(f"all tickets merged but main is red: {failed_check}")
             return
+        map_note = self.update_code_map()
         set_fields(self.feature_folder / "feature.md", status="done")
         commit_all(self.repo, f"{self.feature}: done")
         push(self.repo)
         notify(f"Foundry: {self.project.slug}/{self.feature} done",
-               f"All {ticket_count} tickets merged; check and build green.")
+               f"All {ticket_count} tickets merged; check and build green. {map_note}".rstrip())
         say("feature done")
+
+    # --- the code map ---------------------------------------------------------
+
+    def update_code_map(self) -> str:
+        """Redraw the code map in AGENTS.md and commit it. Returns what the owner should know, or ""."""
+        code_map = self.draw_code_map()
+        problem = find_code_map_problem(code_map, self.repo) or self.install_code_map(code_map)
+        row_count = len(list_mapped_paths(code_map))
+        if problem:
+            outcome, detail, note = "not updated", problem, f"Code map not updated: {problem}."
+        elif row_count > self.max_map_rows and not (self.repo / "map").is_dir():
+            outcome, detail = "updated", f"{row_count} rows, outgrown one table"
+            note = f"The code map has {row_count} rows: ask for a full system map (icm-architect)."
+        else:
+            outcome, detail, note = "updated", f"{row_count} rows", ""
+        self.append_run_log("code map", outcome, detail)
+        commit_all(self.repo, f"{self.feature}: code map {outcome}")
+        say(f"code map: {outcome} ({detail})")
+        return note
+
+    def draw_code_map(self) -> str:
+        """Run stage 07 on a throwaway branch, so nothing it changes in the repo can reach main."""
+        map_file = self.logs / "code-map.md"
+        map_file.unlink(missing_ok=True)
+        git(self.repo, "checkout", "-q", "-B", MAP_BRANCH, "main")
+        say(f"code map: map ({self.agents.cli_name('map')})")
+        try:
+            self.agents.run(AgentTask("map", "map", map_file=map_file), transcript=self.logs / "code-map.log")
+        finally:
+            commit_all(self.repo, "changes the code map agent should not have made")
+            git(self.repo, "checkout", "-q", "main")
+            git(self.repo, "branch", "-q", "-D", MAP_BRANCH)
+        return extract_code_map(map_file.read_text(encoding="utf-8")) if map_file.exists() else ""
+
+    def install_code_map(self, code_map: str) -> str | None:
+        """Put the map into AGENTS.md. If the repo's checks reject it, put the old file back and say why."""
+        agents_file = self.repo / "AGENTS.md"
+        old_text = agents_file.read_text(encoding="utf-8")
+        agents_file.write_text(insert_code_map(old_text, code_map), encoding="utf-8")
+        failed_check = self.run_checks(subject="all", label="code-map")
+        if failed_check is None:
+            return None
+        agents_file.write_text(old_text, encoding="utf-8")
+        return f"the repo's checks fail with it, see {failed_check.name}"
 
     # --- one ticket -----------------------------------------------------------
 
@@ -269,11 +320,14 @@ class TicketRunner:
     def record_outcome(self, ticket: Ticket, status: str, detail: str) -> None:
         """Write the ticket's final status and a run-log line on main, then commit and push."""
         set_fields(ticket.path, status=status)
-        table_safe_detail = detail.replace("|", "/")
-        with (self.feature_folder / "run-log.md").open("a", encoding="utf-8") as run_log:
-            run_log.write(f"| {now()} | {ticket.id} {ticket.title} | {status} | {table_safe_detail} |\n")
+        self.append_run_log(f"{ticket.id} {ticket.title}", status, detail)
         commit_all(self.repo, f"{self.feature}: ticket {ticket.id} {status}")
         push(self.repo)
+
+    def append_run_log(self, subject: str, outcome: str, detail: str) -> None:
+        table_safe_detail = detail.replace("|", "/")
+        with (self.feature_folder / "run-log.md").open("a", encoding="utf-8") as run_log:
+            run_log.write(f"| {now()} | {subject} | {outcome} | {table_safe_detail} |\n")
 
 
 def main() -> None:

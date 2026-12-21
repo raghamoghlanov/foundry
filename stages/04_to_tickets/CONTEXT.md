@@ -3,7 +3,7 @@
 One job: break the approved spec into tracer-bullet tickets, each small enough for one fresh agent, with blocking edges.
 
 ## Inputs
-- Working (this run): `{repo}/features/{feature}/spec.md`, `{repo}/docs/adr/`, the code
+- Working (this run): `{repo}/features/{feature}/spec.md`, `{repo}/AGENTS.md` (its code map says which code to open), `{repo}/docs/adr/`, the code
 - Reference (every run): `.agents/skills/to-tickets/SKILL.md`, `{repo}/docs/agents/issue-tracker.md`
 
 Do NOT load: `grill.md` (the spec supersedes it), other features.

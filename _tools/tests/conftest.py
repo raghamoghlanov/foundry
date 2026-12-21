@@ -108,10 +108,13 @@ github_owner = ""
 [roles]
 implement = "fake"
 review = "fake"
+map = "fake"
 [caps]
 implement_attempts = 3
 review_fix_rounds = 2
 agent_timeout_min = 1
+[code_map]
+max_rows = 2
 [allow]
 commands = []
 [cli.fake]

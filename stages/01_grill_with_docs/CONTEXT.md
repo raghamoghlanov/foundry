@@ -4,7 +4,7 @@ One job: grill one feature until it is understood, writing ADRs and glossary ter
 
 ## Inputs
 - Working (new project): `projects/{slug}/brief.md`, feature `mvp`
-- Working (new feature): the owner's feature request, from the chat; `{repo}/GLOSSARY.md`, `{repo}/docs/adr/` and the code
+- Working (new feature): the owner's feature request, from the chat; `{repo}/AGENTS.md` (its code map says which code to open), `{repo}/GLOSSARY.md`, `{repo}/docs/adr/` and the code
 - Reference (every run): `.agents/skills/grill-with-docs/SKILL.md` (it points to `grilling` and `domain-modeling`)
 - Reference (every run): `_templates/feature/grill.md`
 - Reference (new project): `_shared/stacks/` (the stack templates that exist)

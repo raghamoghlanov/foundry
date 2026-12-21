@@ -1,4 +1,4 @@
-"""Start an agent CLI on one ticket and keep its transcript."""
+"""Start an agent CLI on one stage and keep its transcript."""
 import subprocess
 import tomllib
 from dataclasses import dataclass
@@ -9,18 +9,19 @@ from foundry_lib.errors import FoundryError
 from foundry_lib.projects import Project
 from foundry_lib.tickets import Ticket
 
-STAGE_BY_ROLE = {"implement": "05_implement", "review": "06_code_review"}
+STAGE_BY_ROLE = {"implement": "05_implement", "review": "06_code_review", "map": "07_map_code"}
 TIMEOUT_EXIT_CODE = 124
 
 
 @dataclass
 class AgentTask:
-    """One agent run: who runs, on which ticket, and the files it reads or writes."""
+    """One agent run: who runs, on which ticket (none for the code map), and the files it reads or writes."""
     role: str
     mode: str
-    ticket: Ticket
+    ticket: Ticket | None = None
     evidence: Path | None = None
     review_file: Path | None = None
+    map_file: Path | None = None
 
 
 def _decode_output(output: bytes | str | None) -> str:
@@ -65,16 +66,18 @@ class AgentLauncher:
 
     def _build_prompt(self, task: AgentTask) -> str:
         stage = STAGE_BY_ROLE[task.role]
+        ticket = task.ticket
         placeholders = {
             "foundry": ROOT,
             "repo": self.project.repo,
             "slug": self.project.slug,
             "feature": self.feature,
-            "ticket": task.ticket.path,
-            "ticket_id": task.ticket.id,
-            "branch": task.ticket.branch,
+            "ticket": ticket.path if ticket else "none",
+            "ticket_id": ticket.id if ticket else "none",
+            "branch": ticket.branch if ticket else "none",
             "evidence": task.evidence or "none",
             "review_out": task.review_file or "none",
+            "map_out": task.map_file or "none",
         }
         placeholder_lines = "\n".join(f"- {{{name}}} = {value}" for name, value in placeholders.items())
         return (f"You are running Foundry stage {stage} headless, mode `{task.mode}`. "

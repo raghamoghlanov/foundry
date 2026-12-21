@@ -4,7 +4,7 @@ One job: turn the grill summary into a spec the owner approves.
 
 ## Inputs
 - Working (this run): `{repo}/features/{feature}/grill.md`
-- Working (this run): `{repo}/GLOSSARY.md`, `{repo}/docs/adr/`, the code
+- Working (this run): `{repo}/AGENTS.md` (its code map says which code to open), `{repo}/GLOSSARY.md`, `{repo}/docs/adr/`, the code
 - Reference (every run): `.agents/skills/to-spec/SKILL.md`, `{repo}/docs/agents/issue-tracker.md`
 
 Do NOT load: the chat history of stage 01 (`grill.md` is the handoff), other features, tickets.

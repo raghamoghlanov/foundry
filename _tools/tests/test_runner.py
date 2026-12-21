@@ -1,6 +1,8 @@
-"""The 05/06 loop, end to end, with a fake agent CLI."""
+"""The 05/06 loop and the code map (07), end to end, with a fake agent CLI."""
 import json
 import os
+
+import pytest
 
 
 def start_building(world, *tickets):
@@ -16,7 +18,7 @@ def test_happy_path_merges_in_dependency_order(world):
     assert world.status_of("features/mvp/tickets/02-second.md") == "done"
     assert world.status_of("features/mvp/feature.md") == "done"
     assert (world.repo / "features/mvp/tickets/01-first.review.md").read_text().startswith("pass")
-    assert world.agent_calls() == ["implement", "review", "implement", "review"]
+    assert world.agent_calls() == ["implement", "review", "implement", "review", "map"]
     merges = world.git("log", "--merges", "--format=%s").splitlines()
     assert merges == ["02: Ticket 02", "01: Ticket 01"]
     assert world.git("branch", "--list", "01-first") == ""
@@ -41,7 +43,7 @@ def test_red_check_blocks_after_three_attempts(world):
 def test_failed_review_is_fixed_then_merged(world):
     start_building(world, ("01", "first"))
     world.run_tool("run_tickets", "demo", "mvp", mode="fixable")
-    assert world.agent_calls() == ["implement", "review", "fix", "review"]
+    assert world.agent_calls() == ["implement", "review", "fix", "review", "map"]
     assert world.status_of("features/mvp/tickets/01-first.md") == "done"
 
 
@@ -90,3 +92,46 @@ def test_set_status_requeues_a_blocked_ticket(world):
     world.run_tool("set_status", "demo", "mvp", "--ticket", "01", "ready-for-agent", "-m", "mvp: ticket 01 unblocked")
     assert world.status_of("features/mvp/tickets/01-first.md") == "ready-for-agent"
     assert world.git("log", "-1", "--format=%s") == "mvp: ticket 01 unblocked"
+
+
+def test_finished_feature_gets_a_code_map(world):
+    start_building(world, ("01", "first"))
+    world.run_tool("run_tickets", "demo", "mvp")
+    agents_text = (world.repo / "AGENTS.md").read_text()
+    assert "| `src/01.txt` |" in agents_text
+    assert agents_text.index("## Where things live") < agents_text.index("## Code map") < agents_text.index("## Rules")
+    assert "| code map | updated | 1 rows |" in (world.repo / "features/mvp/run-log.md").read_text()
+    assert not (world.repo / "STRAY").exists()
+    assert world.git("branch", "--format=%(refname:short)") == "main"
+    assert world.git("status", "--porcelain") == ""
+
+
+def test_next_feature_redraws_the_map_and_reports_when_it_is_outgrown(world):
+    start_building(world, ("01", "first"))
+    world.run_tool("run_tickets", "demo", "mvp")
+    start_building(world, ("02", "second"), ("03", "third"))
+    result = world.run_tool("run_tickets", "demo", "mvp")
+    agents_text = (world.repo / "AGENTS.md").read_text()
+    assert agents_text.count("## Code map") == 1 and agents_text.count("## Rules") == 1
+    assert "| `src/03.txt` |" in agents_text
+    assert "3 rows, outgrown one table" in result.stdout
+
+
+@pytest.mark.parametrize(("mode", "reason"), [("badmap", "do not exist: src/imagined"), ("nomap", "wrote no map")])
+def test_unusable_map_is_dropped_and_the_feature_is_still_done(world, mode, reason):
+    start_building(world, ("01", "first"))
+    agents_text = (world.repo / "AGENTS.md").read_text()
+    world.run_tool("run_tickets", "demo", "mvp", mode=mode)
+    assert world.status_of("features/mvp/feature.md") == "done"
+    assert (world.repo / "AGENTS.md").read_text() == agents_text
+    assert reason in (world.repo / "features/mvp/run-log.md").read_text()
+
+
+def test_map_that_breaks_the_checks_is_dropped(world):
+    commands_file = world.repo / "docs/agents/commands.md"
+    commands_file.write_text(commands_file.read_text().replace("test ! -f BROKEN", "'! grep -q \"## Code map\" AGENTS.md'"))
+    start_building(world, ("01", "first"))
+    world.run_tool("run_tickets", "demo", "mvp")
+    assert world.status_of("features/mvp/feature.md") == "done"
+    assert "## Code map" not in (world.repo / "AGENTS.md").read_text()
+    assert "checks fail with it" in (world.repo / "features/mvp/run-log.md").read_text()
