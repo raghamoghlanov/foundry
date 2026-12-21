@@ -8,7 +8,7 @@ from foundry_lib.clock import today
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.config import ROOT, load_config
 from foundry_lib.errors import FoundryError
-from foundry_lib.projects import PROJECTS_FOLDER, reindex_projects
+from foundry_lib.projects import PROJECTS_FOLDER, ProjectStatus, reindex_projects
 from foundry_lib.slugs import check_slug
 from foundry_lib.templates import stamp_template
 
@@ -36,7 +36,7 @@ def main() -> None:
         "slug": slug,
     })
     reindex_projects()
-    print(f"created projects/{slug}/ (status briefing); repo will be {repo}")
+    print(f"created projects/{slug}/ (status {ProjectStatus.BRIEFING}); repo will be {repo}")
 
 
 if __name__ == "__main__":

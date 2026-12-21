@@ -8,6 +8,7 @@ from foundry_lib.clock import today
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.config import ROOT
 from foundry_lib.errors import FoundryError
+from foundry_lib.features import FeatureStatus
 from foundry_lib.git import commit_all, push
 from foundry_lib.projects import load_project
 from foundry_lib.slugs import check_slug
@@ -34,7 +35,7 @@ def main() -> None:
     })
     commit_all(project.repo, f"{feature}: start feature", [str(feature_folder)])
     push(project.repo)
-    print(f"created {feature_folder} (status grilling)")
+    print(f"created {feature_folder} (status {FeatureStatus.GRILLING})")
 
 
 if __name__ == "__main__":

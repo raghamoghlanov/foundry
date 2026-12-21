@@ -8,7 +8,7 @@ from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.config import ROOT, load_config
 from foundry_lib.errors import FoundryError
 from foundry_lib.frontmatter import set_fields
-from foundry_lib.git import commit_all, copy_identity, git
+from foundry_lib.git import MAIN_BRANCH, commit_all, copy_identity, git
 from foundry_lib.processes import run
 from foundry_lib.projects import Project, load_project
 from foundry_lib.templates import stamp_template
@@ -25,7 +25,7 @@ def create_local_repo(project: Project) -> None:
         "foundry": str(ROOT),
         "slug": project.slug,
     })
-    git(repo, "init", "-q", "-b", "main")
+    git(repo, "init", "-q", "-b", MAIN_BRANCH)
     copy_identity(repo)
     commit_all(repo, f"Start {project.slug} from Foundry")
 

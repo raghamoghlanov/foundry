@@ -9,18 +9,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from foundry_lib.command_line import run_tool
-from foundry_lib.features import list_feature_folders, read_feature_status
+from foundry_lib.features import FeatureStatus, list_feature_folders, read_feature_status
 from foundry_lib.frontmatter import read_markdown
-from foundry_lib.projects import Project, load_all_projects
+from foundry_lib.projects import Project, ProjectStatus, load_all_projects
 from foundry_lib.run_lock import read_lock_holder
-from foundry_lib.tickets import Ticket, load_tickets
+from foundry_lib.tickets import Ticket, TicketStatus, load_tickets
 
 NEXT_STEP_BY_FEATURE_STATUS = {
-    "grilling": "stages/01_grill_with_docs",
-    "scaffolding": "stages/02_scaffold_repository",
-    "spec": "stages/03_to_spec",
-    "tickets": "stages/04_to_tickets",
-    "building": "the ticket loop (run_tickets.py)",
+    FeatureStatus.GRILLING: "stages/01_grill_with_docs",
+    FeatureStatus.SCAFFOLDING: "stages/02_scaffold_repository",
+    FeatureStatus.SPEC: "stages/03_to_spec",
+    FeatureStatus.TICKETS: "stages/04_to_tickets",
+    FeatureStatus.BUILDING: "the ticket loop (run_tickets.py)",
 }
 
 
@@ -35,7 +35,7 @@ class Report:
     def sections(self) -> dict[str, list[str]]:
         """The sections that have something to show, in the order to show them."""
         all_sections = {
-            "Needs you (ready-for-human)": self.needs_owner,
+            f"Needs you ({TicketStatus.READY_FOR_HUMAN})": self.needs_owner,
             "Running": self.running,
             "In flight": self.in_flight,
             "Briefing": self.briefing,
@@ -75,16 +75,16 @@ def report_running_loop(report: Report) -> None:
 
 
 def report_project(report: Report, project: Project) -> None:
-    if project.status == "briefing" and not project.repo.exists():
+    if project.status == ProjectStatus.BRIEFING and not project.repo.exists():
         report.briefing.append(f"{project.slug}: brief in progress → stages/00_grill_my_idea")
         return
-    if project.status == "archived":
+    if project.status == ProjectStatus.ARCHIVED:
         return
     if not (project.repo / "features").is_dir():
         report.in_flight.append(f"{project.slug}: no repo yet → stages/01_grill_with_docs")
         return
     feature_statuses = [report_feature(report, project, folder) for folder in list_feature_folders(project)]
-    if all(status == "done" for status in feature_statuses):
+    if all(status == FeatureStatus.DONE for status in feature_statuses):
         report.idle.append(project.slug)
 
 
@@ -94,8 +94,8 @@ def report_feature(report: Report, project: Project, feature_folder: Path) -> st
     status = read_feature_status(feature_folder) or "?"
     tickets = load_tickets(feature_folder)
     report.needs_owner.extend(describe_blocked_ticket(feature_name, ticket)
-                              for ticket in tickets if ticket.status == "ready-for-human")
-    if status != "done":
+                              for ticket in tickets if ticket.status == TicketStatus.READY_FOR_HUMAN)
+    if status != FeatureStatus.DONE:
         report.in_flight.append(describe_feature(feature_name, status, tickets))
     return status
 

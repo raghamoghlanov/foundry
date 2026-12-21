@@ -6,6 +6,7 @@ Channels: macos (Notification Center). Telegram is a follow-up: add a `telegram`
 """
 import subprocess
 import sys
+from enum import StrEnum
 
 from foundry_lib.command_line import run_tool
 from foundry_lib.config import load_config
@@ -15,9 +16,15 @@ display notification (item 2 of argv) with title (item 1 of argv)
 end run"""
 
 
+class NotificationChannel(StrEnum):
+    """The channels foundry.toml [notify] can name."""
+    # A banner in macOS Notification Center; does nothing on other systems.
+    MACOS = "macos"
+
+
 def notify(title: str, message: str) -> None:
-    channels = load_config().get("notify", {}).get("channels", ["macos"])
-    if "macos" in channels and sys.platform == "darwin":
+    channels = load_config().get("notify", {}).get("channels", [NotificationChannel.MACOS])
+    if NotificationChannel.MACOS in channels and sys.platform == "darwin":
         notify_macos(title, message)
 
 

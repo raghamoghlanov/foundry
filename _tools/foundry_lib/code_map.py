@@ -1,10 +1,19 @@
 """The `## Code map` section of a product repo's AGENTS.md: one table row per module."""
 import re
+from enum import StrEnum
 from pathlib import Path
 
 MAP_SECTION = re.compile(r"^## Code map[ \t]*\n.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 RULES_HEADING = re.compile(r"^## Rules[ \t]*$", re.MULTILINE)
 ROW_PATH = re.compile(r"^\| *`([^`]+)`", re.MULTILINE)
+
+
+class CodeMapOutcome(StrEnum):
+    """What stage 07 did to the code map, as written in the run log."""
+    # The new map is in AGENTS.md.
+    UPDATED = "updated"
+    # The new map was unusable or broke the repo's checks, so AGENTS.md stays as it was.
+    NOT_UPDATED = "not updated"
 
 
 def extract_code_map(text: str) -> str:

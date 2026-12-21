@@ -4,6 +4,8 @@ from pathlib import Path
 from foundry_lib.config import ROOT
 from foundry_lib.processes import run
 
+MAIN_BRANCH = "main"  # the branch every product repo merges into
+
 
 def git(repo: Path, *arguments: str, check: bool = True) -> str:
     return run(["git", *arguments], cwd=repo, check=check).stdout.strip()
@@ -31,7 +33,7 @@ def has_remote(repo: Path) -> bool:
     return bool(git(repo, "remote", check=False))
 
 
-def push(repo: Path, branch: str = "main") -> None:
+def push(repo: Path, branch: str = MAIN_BRANCH) -> None:
     """Push to origin. A repo without a remote is left alone."""
     if has_remote(repo):
         git(repo, "push", "-q", "origin", branch)

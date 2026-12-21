@@ -2,6 +2,7 @@
 import subprocess
 import tomllib
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from foundry_lib.config import ROOT
@@ -9,15 +10,46 @@ from foundry_lib.errors import FoundryError
 from foundry_lib.projects import Project
 from foundry_lib.tickets import Ticket
 
-STAGE_BY_ROLE = {"implement": "05_implement", "review": "06_code_review", "map": "07_map_code"}
 TIMEOUT_EXIT_CODE = 124
+NO_VALUE = "none"  # what a placeholder says when the task has nothing for it
+
+
+class AgentRole(StrEnum):
+    """Who an agent is. foundry.toml [roles] picks the CLI for each one."""
+    # Writes the code of a ticket (stage 05).
+    IMPLEMENT = "implement"
+    # Reviews the code of a ticket (stage 06).
+    REVIEW = "review"
+    # Redraws the code map when a feature is done (stage 07).
+    MAP = "map"
+
+
+class AgentMode(StrEnum):
+    """What an agent is asked to do in this run. The stage contracts name these modes."""
+    # First attempt at a ticket.
+    IMPLEMENT = "implement"
+    # Another attempt, after a failed check or an attempt without commits; the evidence file says which.
+    RETRY = "retry"
+    # Fix what a failed review found; the evidence file is that review.
+    FIX = "fix"
+    # Review the ticket branch and write a verdict.
+    REVIEW = "review"
+    # Draw the code map.
+    MAP = "map"
+
+
+STAGE_BY_ROLE = {
+    AgentRole.IMPLEMENT: "05_implement",
+    AgentRole.REVIEW: "06_code_review",
+    AgentRole.MAP: "07_map_code",
+}
 
 
 @dataclass
 class AgentTask:
     """One agent run: who runs, on which ticket (none for the code map), and the files it reads or writes."""
-    role: str
-    mode: str
+    role: AgentRole
+    mode: AgentMode
     ticket: Ticket | None = None
     evidence: Path | None = None
     review_file: Path | None = None
@@ -40,7 +72,7 @@ class AgentLauncher:
         self.feature = feature
         self.timeout_minutes = config["caps"]["agent_timeout_min"]
 
-    def cli_name(self, role: str) -> str:
+    def cli_name(self, role: AgentRole) -> str:
         return self.config["roles"][role]
 
     def run(self, task: AgentTask, transcript: Path) -> str:
@@ -72,19 +104,19 @@ class AgentLauncher:
             "repo": self.project.repo,
             "slug": self.project.slug,
             "feature": self.feature,
-            "ticket": ticket.path if ticket else "none",
-            "ticket_id": ticket.id if ticket else "none",
-            "branch": ticket.branch if ticket else "none",
-            "evidence": task.evidence or "none",
-            "review_out": task.review_file or "none",
-            "map_out": task.map_file or "none",
+            "ticket": ticket.path if ticket else NO_VALUE,
+            "ticket_id": ticket.id if ticket else NO_VALUE,
+            "branch": ticket.branch if ticket else NO_VALUE,
+            "evidence": task.evidence or NO_VALUE,
+            "review_out": task.review_file or NO_VALUE,
+            "map_out": task.map_file or NO_VALUE,
         }
         placeholder_lines = "\n".join(f"- {{{name}}} = {value}" for name, value in placeholders.items())
         return (f"You are running Foundry stage {stage} headless, mode `{task.mode}`. "
                 f"Read {ROOT}/stages/{stage}/CONTEXT.md and follow it exactly. "
                 f"Placeholders in it have these values:\n{placeholder_lines}\n- mode = {task.mode}\n")
 
-    def _build_command(self, role: str, prompt: str) -> list[str]:
+    def _build_command(self, role: AgentRole, prompt: str) -> list[str]:
         """Fill the command template foundry.toml gives for this role's CLI."""
         cli = self.config["cli"][self.cli_name(role)]
         command = []

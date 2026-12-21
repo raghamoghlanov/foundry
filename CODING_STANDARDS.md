@@ -3,8 +3,13 @@
 How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `uv`. Product repos have their own file, copied from `_shared/stacks/<stack>/`.
 
 ## Naming
-- No single-character names, for variables, parameters or comprehensions. Write `[ticket for ticket in tickets if ticket.status == "done"]`, not `[t for t in ts if t.status == "done"]`.
+- No single-character names, for variables, parameters or comprehensions. Write `[ticket for ticket in tickets if ticket.status == TicketStatus.DONE]`, not `[t for t in ts if t.status == TicketStatus.DONE]`.
 - Names say what a thing is, in full words: `feature_folder`, not `fdir`.
+
+## Fixed values
+- A value that is one of a fixed set (a status, a mode, a verdict) is a `StrEnum`, in the file that owns its topic. A comment above each member says what it means.
+- One fixed value used in several places is a named constant, such as `MAIN_BRANCH`.
+- Tests write the raw strings, so they fail when an enum's value changes by accident.
 
 ## Control flow
 `if` statements and loops are fine; deep nesting and long chains are not.

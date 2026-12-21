@@ -1,6 +1,7 @@
 """Project records: one folder per product under projects/."""
 import sys
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from foundry_lib.config import ROOT
@@ -9,8 +10,17 @@ from foundry_lib.frontmatter import read_markdown
 from foundry_lib.processes import run
 from foundry_lib.slugs import check_slug
 
-PROJECT_STATUSES = ("briefing", "active", "archived")
 PROJECTS_FOLDER = ROOT / "projects"
+
+
+class ProjectStatus(StrEnum):
+    """The `status` field in a project record."""
+    # The idea is being turned into a brief (stage 00); the owner has not approved it yet.
+    BRIEFING = "briefing"
+    # The brief is approved and features can be built.
+    ACTIVE = "active"
+    # The project is over; status.py leaves it out of its report.
+    ARCHIVED = "archived"
 
 
 @dataclass

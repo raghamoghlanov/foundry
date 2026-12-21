@@ -15,20 +15,23 @@ across all projects (.run/lock). Agent transcripts go to .run/logs/<slug>/<featu
 import shutil
 from pathlib import Path
 
-from foundry_lib.agents import AgentLauncher, AgentTask
+from foundry_lib.agents import AgentLauncher, AgentMode, AgentRole, AgentTask
 from foundry_lib.clock import now
-from foundry_lib.code_map import extract_code_map, find_code_map_problem, insert_code_map, list_mapped_paths
+from foundry_lib.code_map import (CodeMapOutcome, extract_code_map, find_code_map_problem, insert_code_map,
+                                  list_mapped_paths)
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.config import ROOT, load_config
 from foundry_lib.errors import FoundryError
-from foundry_lib.features import find_feature_folder, read_feature_status
+from foundry_lib.features import FeatureStatus, find_feature_folder, read_feature_status
 from foundry_lib.frontmatter import set_fields
-from foundry_lib.git import commit_all, current_branch, git, has_remote, has_uncommitted_changes, push
+from foundry_lib.git import (MAIN_BRANCH, commit_all, current_branch, git, has_remote, has_uncommitted_changes,
+                             push)
 from foundry_lib.processes import last_lines
 from foundry_lib.projects import load_project
 from foundry_lib.repo_checks import load_check_commands, run_checks
 from foundry_lib.run_lock import hold_run_lock
-from foundry_lib.tickets import Ticket, find_ready_tickets, load_tickets, normalize_ticket_id
+from foundry_lib.tickets import Ticket, TicketStatus, find_ready_tickets, load_tickets, normalize_ticket_id
+from foundry_lib.verdicts import Verdict
 from notify import notify
 
 MAP_BRANCH = "foundry-code-map"  # thrown away after stage 07
@@ -52,11 +55,11 @@ def read_verdict(review_file: Path) -> str:
     """The first line of a review: `pass` or `fail: <why>`. Anything else counts as a fail."""
     review = review_file.read_text(encoding="utf-8").strip() if review_file.exists() else ""
     if not review:
-        return "fail: the reviewer wrote no verdict"
+        return f"{Verdict.FAIL}: the reviewer wrote no verdict"
     first_line = review.splitlines()[0].strip()
-    if first_line == "pass" or first_line.startswith("fail"):
+    if first_line == Verdict.PASS or first_line.startswith(Verdict.FAIL):
         return first_line
-    return f"fail: unreadable verdict {first_line!r}"
+    return f"{Verdict.FAIL}: unreadable verdict {first_line!r}"
 
 
 def write_blocked_section(ticket: Ticket, blocked: TicketBlocked) -> None:
@@ -108,18 +111,18 @@ class TicketRunner:
         return find_ready_tickets(load_tickets(self.feature_folder))
 
     def prepare_repo(self) -> None:
-        if current_branch(self.repo) != "main" or has_uncommitted_changes(self.repo):
+        if current_branch(self.repo) != MAIN_BRANCH or has_uncommitted_changes(self.repo):
             raise FoundryError(f"{self.repo} must be on a clean main before the loop starts")
         if has_remote(self.repo):
             git(self.repo, "pull", "-q", "--ff-only")
 
     def wrap_up(self, done_count: int, blocked_count: int) -> None:
         tickets = load_tickets(self.feature_folder)
-        unfinished_tickets = [ticket for ticket in tickets if ticket.status != "done"]
+        unfinished_tickets = [ticket for ticket in tickets if ticket.status != TicketStatus.DONE]
         if tickets and not unfinished_tickets:
             self.finish_feature(ticket_count=len(tickets))
             return
-        waiting_count = sum(ticket.status == "ready-for-human" for ticket in unfinished_tickets)
+        waiting_count = sum(ticket.status == TicketStatus.READY_FOR_HUMAN for ticket in unfinished_tickets)
         say(f"loop stopped: {done_count} done this run, {blocked_count} blocked, {waiting_count} waiting for you, "
             f"{len(unfinished_tickets) - waiting_count} not ready")
         if done_count and not blocked_count:
@@ -135,8 +138,8 @@ class TicketRunner:
             say(f"all tickets merged but main is red: {failed_check}")
             return
         map_note = self.update_code_map()
-        set_fields(self.feature_folder / "feature.md", status="done")
-        commit_all(self.repo, f"{self.feature}: done")
+        set_fields(self.feature_folder / "feature.md", status=FeatureStatus.DONE)
+        commit_all(self.repo, f"{self.feature}: {FeatureStatus.DONE}")
         push(self.repo)
         notify(f"Foundry: {self.project.slug}/{self.feature} done",
                f"All {ticket_count} tickets merged; check and build green. {map_note}".rstrip())
@@ -150,12 +153,12 @@ class TicketRunner:
         problem = find_code_map_problem(code_map, self.repo) or self.install_code_map(code_map)
         row_count = len(list_mapped_paths(code_map))
         if problem:
-            outcome, detail, note = "not updated", problem, f"Code map not updated: {problem}."
+            outcome, detail, note = CodeMapOutcome.NOT_UPDATED, problem, f"Code map not updated: {problem}."
         elif row_count > self.max_map_rows and not (self.repo / "map").is_dir():
-            outcome, detail = "updated", f"{row_count} rows, outgrown one table"
+            outcome, detail = CodeMapOutcome.UPDATED, f"{row_count} rows, outgrown one table"
             note = f"The code map has {row_count} rows: ask for a full system map (icm-architect)."
         else:
-            outcome, detail, note = "updated", f"{row_count} rows", ""
+            outcome, detail, note = CodeMapOutcome.UPDATED, f"{row_count} rows", ""
         self.append_run_log("code map", outcome, detail)
         commit_all(self.repo, f"{self.feature}: code map {outcome}")
         say(f"code map: {outcome} ({detail})")
@@ -165,13 +168,14 @@ class TicketRunner:
         """Run stage 07 on a throwaway branch, so nothing it changes in the repo can reach main."""
         map_file = self.logs / "code-map.md"
         map_file.unlink(missing_ok=True)
-        git(self.repo, "checkout", "-q", "-B", MAP_BRANCH, "main")
-        say(f"code map: map ({self.agents.cli_name('map')})")
+        git(self.repo, "checkout", "-q", "-B", MAP_BRANCH, MAIN_BRANCH)
+        say(f"code map: map ({self.agents.cli_name(AgentRole.MAP)})")
         try:
-            self.agents.run(AgentTask("map", "map", map_file=map_file), transcript=self.logs / "code-map.log")
+            task = AgentTask(AgentRole.MAP, AgentMode.MAP, map_file=map_file)
+            self.agents.run(task, transcript=self.logs / "code-map.log")
         finally:
             commit_all(self.repo, "changes the code map agent should not have made")
-            git(self.repo, "checkout", "-q", "main")
+            git(self.repo, "checkout", "-q", MAIN_BRANCH)
             git(self.repo, "branch", "-q", "-D", MAP_BRANCH)
         return extract_code_map(map_file.read_text(encoding="utf-8")) if map_file.exists() else ""
 
@@ -190,11 +194,11 @@ class TicketRunner:
 
     def run_ticket(self, ticket: Ticket) -> bool:
         """Run one ticket to done or ready-for-human. Returns True when done."""
-        self.set_status_on_main(ticket, "in-progress")
+        self.set_status_on_main(ticket, TicketStatus.IN_PROGRESS)
         self.check_out_ticket_branch(ticket)
         try:
             self.implement_until_green(ticket)
-            self.set_status_on_main(ticket, "in-review")
+            self.set_status_on_main(ticket, TicketStatus.IN_REVIEW)
             passed_review = self.review_until_passed(ticket)
         except TicketBlocked as blocked:
             self.hand_to_owner(ticket, blocked)
@@ -203,14 +207,14 @@ class TicketRunner:
         return True
 
     def implement_until_green(self, ticket: Ticket) -> None:
-        mode, problem, agent_output = "implement", None, ""
+        mode, problem, agent_output = AgentMode.IMPLEMENT, None, ""
         for attempt in range(1, self.max_implement_attempts + 1):
-            task = AgentTask("implement", mode, ticket, evidence=problem)
+            task = AgentTask(AgentRole.IMPLEMENT, mode, ticket, evidence=problem)
             agent_output = self.run_agent(task, label=f"implement-{attempt}")
             problem = self.find_implementation_problem(ticket, attempt, agent_output)
             if problem is None:
                 return
-            mode = "retry"
+            mode = AgentMode.RETRY
         raise TicketBlocked(f"`check`/`build` still failing after {self.max_implement_attempts} attempts",
                             problem, agent_output)
 
@@ -230,10 +234,10 @@ class TicketRunner:
                 self.fix_review_findings(ticket, review_round, self.review_file(ticket, review_round - 1))
             review_file = self.review_file(ticket, review_round)
             review_file.unlink(missing_ok=True)
-            task = AgentTask("review", "review", ticket, review_file=review_file)
+            task = AgentTask(AgentRole.REVIEW, AgentMode.REVIEW, ticket, review_file=review_file)
             agent_output = self.run_agent(task, label=f"review-{review_round}")
             verdict = read_verdict(review_file)
-            if verdict == "pass":
+            if verdict == Verdict.PASS:
                 return review_file
         raise TicketBlocked(f"review failed after {self.max_fix_rounds} fix rounds: {verdict}",
                             review_file, agent_output)
@@ -243,27 +247,28 @@ class TicketRunner:
 
     def fix_review_findings(self, ticket: Ticket, fix_round: int, review_file: Path) -> None:
         label = f"fix-{fix_round}"
-        agent_output = self.run_agent(AgentTask("implement", "fix", ticket, evidence=review_file), label)
+        task = AgentTask(AgentRole.IMPLEMENT, AgentMode.FIX, ticket, evidence=review_file)
+        agent_output = self.run_agent(task, label)
         failed_check = self.run_checks(subject=ticket.id, label=label)
         if failed_check:
             raise TicketBlocked("`check`/`build` failed after fixing review findings", failed_check, agent_output)
 
     def merge_ticket(self, ticket: Ticket, passed_review: Path) -> None:
-        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "checkout", "-q", MAIN_BRANCH)
         git(self.repo, "merge", "--no-ff", "-q", "-m", f"{ticket.id}: {ticket.title}", ticket.branch)
         shutil.copyfile(passed_review, ticket.review_path)
-        self.record_outcome(ticket, "done", "merged; review passed")
+        self.record_outcome(ticket, TicketStatus.DONE, "merged; review passed")
         git(self.repo, "branch", "-q", "-d", ticket.branch)
-        say(f"ticket {ticket.id}: done")
+        say(f"ticket {ticket.id}: {TicketStatus.DONE}")
 
     def hand_to_owner(self, ticket: Ticket, blocked: TicketBlocked) -> None:
         self.commit_leftovers(ticket)
-        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "checkout", "-q", MAIN_BRANCH)
         if blocked.evidence and blocked.evidence.name.startswith(f"{ticket.id}-review"):
             shutil.copyfile(blocked.evidence, ticket.review_path)
         write_blocked_section(ticket, blocked)
-        self.record_outcome(ticket, "ready-for-human", blocked.reason)
-        say(f"ticket {ticket.id}: ready-for-human ({blocked.reason})")
+        self.record_outcome(ticket, TicketStatus.READY_FOR_HUMAN, blocked.reason)
+        say(f"ticket {ticket.id}: {TicketStatus.READY_FOR_HUMAN} ({blocked.reason})")
         notify(f"Foundry: {self.project.slug} needs you", f"Ticket {ticket.id} {ticket.title}: {blocked.reason}")
 
     # --- agents and checks ----------------------------------------------------
@@ -296,28 +301,28 @@ class TicketRunner:
         if git(self.repo, "branch", "--list", ticket.branch):
             git(self.repo, "checkout", "-q", ticket.branch)
         else:
-            git(self.repo, "checkout", "-q", "-b", ticket.branch, "main")
+            git(self.repo, "checkout", "-q", "-b", ticket.branch, MAIN_BRANCH)
 
     def has_commits(self, ticket: Ticket) -> bool:
-        return int(git(self.repo, "rev-list", "--count", f"main..{ticket.branch}")) > 0
+        return int(git(self.repo, "rev-list", "--count", f"{MAIN_BRANCH}..{ticket.branch}")) > 0
 
     def commit_leftovers(self, ticket: Ticket) -> None:
         if has_uncommitted_changes(self.repo):
             commit_all(self.repo, f"{ticket.id}: uncommitted changes left by the agent")
 
-    def set_status_on_main(self, ticket: Ticket, status: str) -> None:
+    def set_status_on_main(self, ticket: Ticket, status: TicketStatus) -> None:
         """Change a ticket's status on main (committed, pushed), then return to the branch we were on."""
         original_branch = current_branch(self.repo)
-        if original_branch != "main":
+        if original_branch != MAIN_BRANCH:
             self.commit_leftovers(ticket)
-            git(self.repo, "checkout", "-q", "main")
+            git(self.repo, "checkout", "-q", MAIN_BRANCH)
         set_fields(ticket.path, status=status)
         commit_all(self.repo, f"{self.feature}: ticket {ticket.id} {status}")
         push(self.repo)
-        if original_branch != "main":
+        if original_branch != MAIN_BRANCH:
             git(self.repo, "checkout", "-q", original_branch)
 
-    def record_outcome(self, ticket: Ticket, status: str, detail: str) -> None:
+    def record_outcome(self, ticket: Ticket, status: TicketStatus, detail: str) -> None:
         """Write the ticket's final status and a run-log line on main, then commit and push."""
         set_fields(ticket.path, status=status)
         self.append_run_log(f"{ticket.id} {ticket.title}", status, detail)
@@ -339,8 +344,9 @@ def main() -> None:
 
     runner = TicketRunner(arguments.slug, arguments.feature)
     status = read_feature_status(runner.feature_folder)
-    if status != "building":
-        raise FoundryError(f"feature {arguments.feature} is {status!r}, not 'building': finish stage 04 first")
+    if status != FeatureStatus.BUILDING:
+        raise FoundryError(f"feature {arguments.feature} is {status!r}, not '{FeatureStatus.BUILDING}': "
+                           "finish stage 04 first")
     with hold_run_lock(arguments.slug, arguments.feature):
         runner.run(only_ticket_id=arguments.ticket)
 

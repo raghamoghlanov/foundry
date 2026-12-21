@@ -7,20 +7,21 @@
 Stages call this when the owner approves a check; unblock calls it to requeue a ticket.
 Feature and ticket status commit on the product repo's main and push. Project records are not in git.
 """
+from enum import StrEnum
 from pathlib import Path
 
 from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.errors import FoundryError
-from foundry_lib.features import FEATURE_STATUSES, find_feature_folder
+from foundry_lib.features import FeatureStatus, find_feature_folder
 from foundry_lib.frontmatter import set_fields
-from foundry_lib.git import commit_all, current_branch, push
-from foundry_lib.projects import PROJECT_STATUSES, Project, load_project, reindex_projects
-from foundry_lib.tickets import TICKET_STATUSES, Ticket, load_tickets, normalize_ticket_id
+from foundry_lib.git import MAIN_BRANCH, commit_all, current_branch, push
+from foundry_lib.projects import Project, ProjectStatus, load_project, reindex_projects
+from foundry_lib.tickets import Ticket, TicketStatus, load_tickets, normalize_ticket_id
 
 
-def check_status(kind: str, status: str, allowed_statuses: tuple[str, ...]) -> None:
+def check_status(kind: str, status: str, allowed_statuses: type[StrEnum]) -> None:
     if status not in allowed_statuses:
-        raise FoundryError(f"{kind} status must be one of {allowed_statuses}")
+        raise FoundryError(f"{kind} status must be one of: {', '.join(allowed_statuses)}")
 
 
 def find_ticket(feature_folder: Path, ticket_id: str) -> Ticket:
@@ -31,7 +32,7 @@ def find_ticket(feature_folder: Path, ticket_id: str) -> Ticket:
 
 
 def set_project_status(project: Project, status: str) -> None:
-    check_status("project", status, PROJECT_STATUSES)
+    check_status("project", status, ProjectStatus)
     set_fields(project.record, status=status)
     reindex_projects()
     print(f"{project.slug}: project {status}")
@@ -39,14 +40,14 @@ def set_project_status(project: Project, status: str) -> None:
 
 def set_feature_status(feature_folder: Path, status: str) -> str:
     """Write the status and return the default commit message."""
-    check_status("feature", status, FEATURE_STATUSES)
+    check_status("feature", status, FeatureStatus)
     set_fields(feature_folder / "feature.md", status=status)
     return f"{feature_folder.name}: {status}"
 
 
 def set_ticket_status(feature_folder: Path, ticket_id: str, status: str) -> str:
     """Write the status and return the default commit message."""
-    check_status("ticket", status, TICKET_STATUSES)
+    check_status("ticket", status, TicketStatus)
     ticket = find_ticket(feature_folder, ticket_id)
     set_fields(ticket.path, status=status)
     return f"{feature_folder.name}: ticket {ticket.id} {status}"
@@ -70,7 +71,7 @@ def main() -> None:
         raise FoundryError("give <feature> <status>")
     feature, status = arguments.feature_and_status
     feature_folder = find_feature_folder(project, feature)
-    if current_branch(project.repo) != "main":
+    if current_branch(project.repo) != MAIN_BRANCH:
         raise FoundryError(f"{project.repo} is not on main")
 
     if arguments.ticket:

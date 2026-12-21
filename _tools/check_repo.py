@@ -11,6 +11,7 @@ from foundry_lib.command_line import create_parser, run_tool
 from foundry_lib.processes import last_lines
 from foundry_lib.projects import Project, load_project
 from foundry_lib.repo_checks import CheckResult, load_check_commands, run_checks
+from foundry_lib.verdicts import Verdict
 
 SHOWN_OUTPUT_LINES = 60
 # Listed in every product repo's AGENTS.md as added in stage 02.
@@ -24,8 +25,8 @@ def find_missing_files(repo: Path) -> list[str]:
 def decide_verdict(results: list[CheckResult]) -> str:
     last_result = results[-1]  # the checks stop at the first failure, so only the last one can fail
     if last_result.passed:
-        return "pass"
-    return f"fail: `{last_result.command}` exited {last_result.exit_code}"
+        return Verdict.PASS
+    return f"{Verdict.FAIL}: `{last_result.command}` exited {last_result.exit_code}"
 
 
 def describe_result(result: CheckResult) -> str:
@@ -51,13 +52,13 @@ def main() -> int:
     missing_files = find_missing_files(project.repo)
     if missing_files:
         results = []
-        verdict = f"fail: missing {', '.join(missing_files)}"
+        verdict = f"{Verdict.FAIL}: missing {', '.join(missing_files)}"
     else:
         results = list(run_checks(project.repo, load_check_commands(project.repo)))
         verdict = decide_verdict(results)
     write_report(project, verdict, results)
     print(verdict)
-    return 0 if verdict == "pass" else 1
+    return 0 if verdict == Verdict.PASS else 1
 
 
 if __name__ == "__main__":

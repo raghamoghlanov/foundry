@@ -1,11 +1,25 @@
 """Tickets of a feature: features/<feature>/tickets/NN-slug.md."""
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from foundry_lib.frontmatter import read_markdown
 
-TICKET_STATUSES = ("ready-for-agent", "in-progress", "in-review", "ready-for-human", "done")
 REVIEW_SUFFIX = ".review.md"
+
+
+class TicketStatus(StrEnum):
+    """The `status` field in a ticket's frontmatter."""
+    # Waiting for the runner, which starts it once every ticket in blocked_by is done.
+    READY_FOR_AGENT = "ready-for-agent"
+    # An agent is writing the code (stage 05) and the runner is checking it.
+    IN_PROGRESS = "in-progress"
+    # install, check and build pass; an agent is reviewing the code (stage 06).
+    IN_REVIEW = "in-review"
+    # The agents could not finish; the ticket's ## Blocked section says why. The owner unblocks it.
+    READY_FOR_HUMAN = "ready-for-human"
+    # The review passed and the branch is merged into main.
+    DONE = "done"
 
 
 @dataclass
@@ -37,9 +51,9 @@ def load_tickets(feature_folder: Path) -> list[Ticket]:
 
 def find_ready_tickets(tickets: list[Ticket]) -> list[Ticket]:
     """The tickets an agent can start now: ready, with every blocker done."""
-    done_ids = {ticket.id for ticket in tickets if ticket.status == "done"}
+    done_ids = {ticket.id for ticket in tickets if ticket.status == TicketStatus.DONE}
     return [ticket for ticket in tickets
-            if ticket.status == "ready-for-agent" and done_ids.issuperset(ticket.blocked_by)]
+            if ticket.status == TicketStatus.READY_FOR_AGENT and done_ids.issuperset(ticket.blocked_by)]
 
 
 def _read_ticket(path: Path) -> Ticket:
