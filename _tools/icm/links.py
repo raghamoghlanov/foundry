@@ -2,7 +2,7 @@
 """List every relative link and input path that does not resolve. Exit 1 if there are any.
 
 Run from anywhere:
-    python -I _tools/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
+    python -I _tools/icm/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
 ROOT defaults to the folder that holds _tools/. Standard library only.
 
 Checks every .md file outside dot-folders, node_modules/, _archive/, _templates/, raw/ and any
@@ -29,7 +29,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 SKIPPED_FOLDERS = {"node_modules", "_archive", "_templates", "raw"}
 FENCE_MARKS = ("```", "~~~")
 

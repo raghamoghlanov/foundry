@@ -107,7 +107,7 @@ foundry/
 ├─ ops/
 │  └─ unblock/CONTEXT.md        talk a ready-for-human ticket back to ready-for-agent
 ├─ projects/                    record library: one folder per product (ignored by git)
-│  ├─ _index.md                 generated (uv run _tools/index.py projects)
+│  ├─ _index.md                 generated (uv run _tools/icm/write_index.py projects)
 │  └─ <slug>/
 │     ├─ CONTEXT.md             record frontmatter: status, repo, remote, stack, created
 │     └─ brief.md               00 output
@@ -140,7 +140,7 @@ foundry/
 │  ├─ check_repo.py             run install/check/build from commands.md, write the verdict
 │  ├─ run_tickets.py            the 05/06 loop
 │  ├─ notify.py                 macOS now, Telegram later
-│  ├─ links.py  index.py        from icm-architect, rewritten for readability
+│  ├─ icm/                      links.py, write_index.py: from icm-architect, rewritten for readability
 │  ├─ foundry_lib/              shared helpers, one topic per file
 │  └─ tests/                    pytest, with a fake agent CLI
 └─ .run/                        gitignored: lock file, scaffold check reports, raw agent transcripts per ticket attempt
@@ -343,7 +343,7 @@ Each milestone ends at a check. Nothing starts until the previous one passes.
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Prerequisites and rename.** Install `uv` (not on this machine yet; system Python is 3.9, `uv` brings 3.12+). Rename `repo-master` → `foundry`, reopen the T3 project at the new path. `git init`, commit `PLAN.md`, `gh repo create foundry --private --source . --push`. | remote shows the first commit |
-| M1 | **Skeleton and catalog.** `AGENTS.md`, pointers, root `CONTEXT.md`, folder tree, `foundry.toml`, `pyproject.toml`, `links.py` + `index.py` copied. | walk test passes; `uv run _tools/links.py` passes |
+| M1 | **Skeleton and catalog.** `AGENTS.md`, pointers, root `CONTEXT.md`, folder tree, `foundry.toml`, `pyproject.toml`, `links.py` + `write_index.py` copied. | walk test passes; `uv run _tools/icm/links.py` passes |
 | M2 | **Vendor skills.** Fetch `61703f8`, copy the list in §6 plus `icm-architect`, license, `UPSTREAM.md`, apply edits, symlink `.claude/skills`. | no "Skill tool" left in the tree; every edit listed in `UPSTREAM.md` |
 | M3 | **Templates and first stack.** `_templates/*`, product-repo skeleton, `_shared/stacks/typescript-node/*`, `review-policy.md`. | stamping a dummy repo by hand passes the product walk test |
 | M4 | **Interactive stages and tools.** Contracts 00–04 and `ops/unblock`; `new_project.py`, `create_repo.py`, `check_repo.py`, `status.py`; boot routine in `AGENTS.md`. | pytest green; a cold agent opening foundry follows the boot routine |

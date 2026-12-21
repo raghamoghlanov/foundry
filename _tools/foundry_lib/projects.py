@@ -45,7 +45,7 @@ def load_all_projects() -> list[Project]:
 
 def reindex_projects() -> None:
     """Regenerate projects/_index.md with the ICM index script."""
-    run([sys.executable, str(ROOT / "_tools" / "index.py"), "projects"], cwd=ROOT)
+    run([sys.executable, str(ROOT / "_tools" / "icm" / "write_index.py"), "projects"], cwd=ROOT)
 
 
 def _read_record(record: Path) -> Project:

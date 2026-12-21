@@ -17,7 +17,7 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | `projects/` | one record per product: brief, repo path, status (index: `projects/_index.md`). Kept on this machine, not in git |
 | `_shared/` | factory reference: `foundry.toml`, review policy, stack templates |
 | `_templates/` | blank starters the tools stamp out |
-| `_tools/` | scripts, run with `uv run _tools/<name>.py`; `links.py` checks every link; shared helpers are in `foundry_lib/`, one topic per file |
+| `_tools/` | scripts, run with `uv run _tools/<name>.py`; ICM structure tools are in `icm/` (`links.py` checks every link, `write_index.py` writes `_index.md` files); shared helpers are in `foundry_lib/`, one topic per file |
 | `.agents/skills/` | vendored skills; `UPSTREAM.md` lists every local edit |
 
 ## Route by what just happened
@@ -31,7 +31,7 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | feature status `tickets` | [04_to_tickets](stages/04_to_tickets/CONTEXT.md) | owner approves the breakdown |
 | feature status `building` | `uv run _tools/run_tickets.py {slug} {feature}` in the background ([05](stages/05_implement/CONTEXT.md), [06](stages/06_code_review/CONTEXT.md), then [07](stages/07_map_code/CONTEXT.md)) | the runner's notification |
 | a ticket is `ready-for-human` | [unblock](ops/unblock/CONTEXT.md) | ticket back to `ready-for-agent` |
-| changing Foundry's own structure (stages, contracts, folders) | [icm-architect](.agents/skills/icm-architect/SKILL.md) | owner approves the structure, `links.py` reports 0 broken |
+| changing Foundry's own structure (stages, contracts, folders) | [icm-architect](.agents/skills/icm-architect/SKILL.md) | owner approves the structure, `uv run _tools/icm/links.py` reports 0 broken |
 | the runner says a code map has outgrown one table | [icm-architect](.agents/skills/icm-architect/SKILL.md), System map form, in `{repo}` | owner approves the map |
 | asked for status | `uv run _tools/status.py` | report what it prints |
 

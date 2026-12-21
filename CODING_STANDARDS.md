@@ -13,11 +13,11 @@ How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `
 - Avoid stacking many `if` / `elif` statements, nested or in a row. Prefer early returns, a lookup table or a named function. One or two simple conditions are fine.
 
 ## Modules and boundaries
-- One command per file in `_tools/`. Its docstring says what it does and how to run it, and doubles as its `--help`.
+- One command per file in `_tools/`; the ICM structure tools (links, indexes) sit in `_tools/icm/`. Its docstring says what it does and how to run it, and doubles as its `--help`.
 - Code that several tools share goes in `_tools/foundry_lib/`, one topic per file: a file holds only closely related functions. Put a helper in the file that owns its topic, or start a new one.
 - Import from the file that owns the function (`from foundry_lib.tickets import load_tickets`). `foundry_lib/__init__.py` re-exports nothing.
 - In `foundry_lib`, a leading underscore marks a function or method used only inside its own file.
-- `links.py` and `index.py` use the standard library only and import nothing from `foundry_lib`, so `python -I` can run them.
+- The tools in `_tools/icm/` use the standard library only and import nothing from `foundry_lib`, so `python -I` can run them.
 
 ## Functions
 - Type hints on every parameter and return value, except in tests.
@@ -28,7 +28,7 @@ How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `
 - Let unexpected errors crash with their traceback. Never catch a bare `Exception`.
 
 ## Testing
-- `uv run pytest` and `uv run ruff check` pass, and `uv run _tools/links.py` reports 0 broken.
+- `uv run pytest` and `uv run ruff check` pass, and `uv run _tools/icm/links.py` reports 0 broken.
 - Every behaviour change or bug fix comes with a test that fails without it.
 - A test of a tool runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
 
