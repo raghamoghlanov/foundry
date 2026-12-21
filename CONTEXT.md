@@ -20,7 +20,7 @@ Each stage's own `CONTEXT.md` holds its inputs, process, outputs and check.
 
 ## Factory and product
 - Factory (stable, every run): `_shared/`, `_templates/`, `.agents/skills/`, the stage contracts.
-- Product (new each run): `projects/{slug}/` here, and everything a stage writes into `{repo}`.
+- Product (new each run): `projects/{slug}/` here (ignored by git), and everything a stage writes into `{repo}`.
 
 ## Status
 

@@ -19,4 +19,4 @@ Do NOT load: other stacks, other projects, the feature's grill notes beyond what
 - `projects/{slug}/check.md` (written by `check_repo.py`)
 
 ## Check
-`projects/{slug}/check.md` line 1 is `pass`. Then run `uv run _tools/set_status.py {slug} mvp spec -m "mvp: scaffold"` (commits the scaffold and pushes) and commit `projects/{slug}/` in Foundry. After 3 failing runs, stop and show the owner `check.md`.
+`projects/{slug}/check.md` line 1 is `pass`. Then run `uv run _tools/set_status.py {slug} mvp spec -m "mvp: scaffold"` (commits the scaffold and pushes). After 3 failing runs, stop and show the owner `check.md`.

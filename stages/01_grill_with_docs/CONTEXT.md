@@ -23,4 +23,4 @@ Do NOT load: other projects, other features' tickets, stage 02+ contracts.
 - `{repo}/docs/adr/NNNN-*.md`, `{repo}/GLOSSARY.md` (only when something qualifies)
 
 ## Check
-The owner confirms you share the same understanding. Then run `uv run _tools/set_status.py {slug} {feature} scaffolding` for a new project, or `... {feature} spec` for a new feature. It commits the docs on `main` and pushes. For a new project also commit the project record in Foundry.
+The owner confirms you share the same understanding. Then run `uv run _tools/set_status.py {slug} {feature} scaffolding` for a new project, or `... {feature} spec` for a new feature. It commits the docs on `main` and pushes.

@@ -14,7 +14,7 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 |---|---|
 | `stages/` | the pipeline, 00 to 06, one contract each |
 | `ops/unblock/` | talking a stuck ticket back onto the line |
-| `projects/` | one record per product: brief, repo path, status ([index](projects/_index.md)) |
+| `projects/` | one record per product: brief, repo path, status (index: `projects/_index.md`). Kept on this machine, not in git |
 | `_shared/` | factory reference: `foundry.toml`, review policy, stack templates |
 | `_templates/` | blank starters the tools stamp out |
 | `_tools/` | scripts, run with `uv run _tools/<name>.py`; `links.py` checks every link; shared helpers are in `foundry_lib/`, one topic per file |

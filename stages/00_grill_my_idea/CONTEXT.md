@@ -20,4 +20,4 @@ Do NOT load: other projects, product repos, stack templates. Technology choices 
 - `projects/{slug}/brief.md`
 
 ## Check
-The owner approves the brief in chat. Then run `uv run _tools/set_status.py {slug} --project active` (commits the record in Foundry) and go to [01_grill_with_docs](../01_grill_with_docs/CONTEXT.md) with feature `mvp`.
+The owner approves the brief in chat. Then run `uv run _tools/set_status.py {slug} --project active` and go to [01_grill_with_docs](../01_grill_with_docs/CONTEXT.md) with feature `mvp`.

@@ -106,7 +106,7 @@ foundry/
 │  └─ 06_code_review/CONTEXT.md
 ├─ ops/
 │  └─ unblock/CONTEXT.md        talk a ready-for-human ticket back to ready-for-agent
-├─ projects/                    record library: one folder per product
+├─ projects/                    record library: one folder per product (ignored by git)
 │  ├─ _index.md                 generated (uv run _tools/index.py projects)
 │  └─ <slug>/
 │     ├─ CONTEXT.md             record frontmatter: status, repo, remote, stack, created

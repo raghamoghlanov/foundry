@@ -1,16 +1,15 @@
-"""Change a status line and commit it, with every pending change, in one step.
+"""Change a status line. For features and tickets, also commit it with every pending change.
 
     uv run _tools/set_status.py <slug> --project <status>
     uv run _tools/set_status.py <slug> <feature> <status> [-m "message"]
     uv run _tools/set_status.py <slug> <feature> --ticket <NN> <status> [-m "message"]
 
 Stages call this when the owner approves a check; unblock calls it to requeue a ticket.
-Project status commits in Foundry; feature and ticket status commit on the product repo's main and push.
+Feature and ticket status commit on the product repo's main and push. Project records are not in git.
 """
 from pathlib import Path
 
 from foundry_lib.command_line import create_parser, run_tool
-from foundry_lib.config import ROOT
 from foundry_lib.errors import FoundryError
 from foundry_lib.features import FEATURE_STATUSES, find_feature_folder
 from foundry_lib.frontmatter import set_fields
@@ -31,12 +30,10 @@ def find_ticket(feature_folder: Path, ticket_id: str) -> Ticket:
     raise FoundryError(f"no ticket {ticket_id} in {feature_folder}/tickets")
 
 
-def set_project_status(project: Project, status: str, message: str | None) -> None:
+def set_project_status(project: Project, status: str) -> None:
     check_status("project", status, PROJECT_STATUSES)
     set_fields(project.record, status=status)
     reindex_projects()
-    commit_all(ROOT, message or f"projects/{project.slug}: {status}",
-               [str(project.record.parent), "projects/_index.md"])
     print(f"{project.slug}: project {status}")
 
 
@@ -66,7 +63,7 @@ def main() -> None:
     project = load_project(arguments.slug)
 
     if arguments.project:
-        set_project_status(project, arguments.project, arguments.message)
+        set_project_status(project, arguments.project)
         return
 
     if len(arguments.feature_and_status) != 2:
