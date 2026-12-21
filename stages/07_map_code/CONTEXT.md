@@ -1,6 +1,6 @@
 # 07_map_code - redraw the code map when a feature is done
 
-One job: write the `## Code map` section of the product's `AGENTS.md`, so the next agent knows which folder to open and what else a change there touches. You run headless, started by `_tools/run_tickets.py` in `{repo}` after the feature's last ticket merged and `main` passed its checks; nobody will answer questions. You change no code.
+One job: bring the `## Code map` section of the product's `AGENTS.md` up to date with the code (create it if there is none), so the next agent knows which folder to open and what else a change there touches. You run headless, started by `_tools/run_tickets.py` in `{repo}` after the feature's last ticket merged and `main` passed its checks; nobody will answer questions. You change no code.
 
 ## Inputs
 - Working (this run): `{repo}/AGENTS.md` (the current map, if it has one) and the tracked files (`git ls-files`)
