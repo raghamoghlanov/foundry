@@ -1,7 +1,7 @@
 # Foundry configuration: the one home for paths, roles, caps and agent CLIs.
 # Placeholders in cmd: {prompt} {repo} {foundry} {allowlist} (expands to several arguments).
 
-repos_root = "/Users/turbodizel/Home/github"   # new product repos are created here
+repos_root = "~/Home/github"                   # new product repos are created here
 github_owner = ""                              # empty: the account `gh` is logged in as
 
 [roles]
@@ -26,8 +26,6 @@ commands = ["git add", "git commit", "git status", "git diff", "git log", "git s
 [cli.claude]
 cmd = ["claude", "-p", "{prompt}", "--add-dir", "{foundry}",
        "--permission-mode", "acceptEdits", "--allowedTools", "{allowlist}"]
-# Tools every Claude run gets; the stack's commands are added as Bash(<cmd>:*).
-tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "TodoWrite"]
 
 [cli.codex]
 cmd = ["codex", "exec", "-C", "{repo}", "--add-dir", "{foundry}",
@@ -35,6 +33,9 @@ cmd = ["codex", "exec", "-C", "{repo}", "--add-dir", "{foundry}",
 
 [cli.agy]
 cmd = ["agy", "-p", "{prompt}", "--add-dir", "{foundry}", "--mode", "accept-edits", "--sandbox"]
+
+# Tools every Claude run gets; the stack's commands are added as Bash(<cmd>:*).
+tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "TodoWrite"]
 
 [notify]
 channels = ["macos"]   # telegram is a follow-up
