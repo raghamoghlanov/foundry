@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 02_scaffold_repository - scaffold code for the stack
 
 One job: turn the empty product repo into a working skeleton of the chosen stack, with green `install`, `check` and `build`. New projects only.

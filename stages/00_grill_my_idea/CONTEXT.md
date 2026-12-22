@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 00_grill_my_idea - turn an idea into a brief
 
 One job: grill the owner's raw idea until it is a brief that stage 01 can build on.

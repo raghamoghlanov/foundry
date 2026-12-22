@@ -1,3 +1,6 @@
+---
+type: stack
+---
 # Stack: TypeScript on Node.js
 
 Read by stage 02 to scaffold a new repo, and by stage 01 when choosing technologies. Each choice below that a project makes is recorded as an ADR in 01; 02 follows the ADRs, and this file fills the gaps.

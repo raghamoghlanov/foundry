@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 04_to_tickets - cut the spec into tickets
 
 One job: break the approved spec into tracer-bullet tickets, each small enough for one fresh agent, with blocking edges.

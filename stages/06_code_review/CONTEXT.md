@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 06_code_review - review one ticket cold
 
 One job: judge one ticket's diff against the coding standards and the spec, and write a verdict. You run headless in a fresh context, started by `_tools/run_tickets.py` in `{repo}` on branch `{branch}`; nobody will answer questions. You change no code.

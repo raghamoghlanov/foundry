@@ -1,3 +1,6 @@
+---
+type: router
+---
 # Foundry
 
 An ICM software factory: it turns a polished idea into a private GitHub repository, then keeps adding features to it, one numbered stage at a time. The pipeline is in [CONTEXT.md](CONTEXT.md).

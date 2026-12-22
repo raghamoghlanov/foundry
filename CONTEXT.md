@@ -1,3 +1,6 @@
+---
+type: pipeline
+---
 # Foundry - the pipeline
 
 Grill the idea, open the repo, scaffold it, specify a feature, cut it into tickets, then build and review each ticket unattended and map the finished code.

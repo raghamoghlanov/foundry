@@ -1,4 +1,5 @@
 ---
+type: project
 title: "{project_name}"
 description: "{description}"
 status: briefing

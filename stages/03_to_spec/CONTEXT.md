@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 03_to_spec - write the feature spec
 
 One job: turn the grill summary into a spec the owner approves.

@@ -1,3 +1,6 @@
+---
+type: policy
+---
 # Coding standards
 
 ## Naming

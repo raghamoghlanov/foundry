@@ -6,7 +6,7 @@ github_owner = ""                              # empty: the account `gh` is logg
 
 [roles]
 implement = "claude"   # who writes the code (05)
-review = "claude"      # who reviews it (06); set to "codex" or "agy" for a second opinion
+review = "agy"      # who reviews it (06); set to "codex" or "agy" for a second opinion
 map = "claude"         # who redraws the code map when a feature is done (07)
 
 [caps]

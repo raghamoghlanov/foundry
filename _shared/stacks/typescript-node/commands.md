@@ -1,4 +1,5 @@
 ---
+type: stack
 install: pnpm install --frozen-lockfile
 check: pnpm check
 build: pnpm build

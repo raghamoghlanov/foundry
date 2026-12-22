@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 05_implement - build one ticket on its branch
 
 One job: make one ticket's acceptance criteria true, test-first, in commits on the ticket branch. You run headless, started by `_tools/run_tickets.py` in `{repo}` on branch `{branch}`; nobody will answer questions.

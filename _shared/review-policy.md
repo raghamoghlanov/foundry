@@ -1,3 +1,6 @@
+---
+type: policy
+---
 # Review policy - when a ticket passes
 
 The one home for the pass rule and the caps. Stage 05, stage 06, the runner and unblock all point here.

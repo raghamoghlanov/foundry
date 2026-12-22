@@ -1,3 +1,6 @@
+---
+type: op
+---
 # unblock - talk a stuck ticket back onto the line
 
 One job: understand why a ticket is `ready-for-human`, agree a way forward with the owner, and requeue it. The owner only talks; you make every change.

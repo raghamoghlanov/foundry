@@ -1,4 +1,5 @@
 ---
+type: feature
 title: "{feature_name}"
 status: grilling
 project: "{slug}"

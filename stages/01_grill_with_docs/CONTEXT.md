@@ -1,3 +1,6 @@
+---
+type: stage
+---
 # 01_grill_with_docs - settle decisions as docs
 
 One job: grill one feature until it is understood, writing ADRs and glossary terms into the product repo as decisions land.

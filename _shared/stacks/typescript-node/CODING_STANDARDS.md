@@ -1,3 +1,6 @@
+---
+type: policy
+---
 # Coding standards
 
 How code in this repository is written. Code review (Foundry stage 06) checks every change against this file: a breach of a rule written here fails the review.

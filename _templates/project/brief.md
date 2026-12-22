@@ -1,3 +1,6 @@
+---
+type: brief
+---
 # Brief: {project_name}
 
 Written in stage 00 from the grilling session. Stage 01 reads it.
