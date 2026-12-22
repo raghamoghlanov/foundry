@@ -207,7 +207,7 @@ You ask for a feature, and it runs 01 → 03 → 04 → loop → 07. Stage 01 no
 
 ## Tools
 
-All tools are Python 3.12+, run with `uv run _tools/<name>.py`. Each one's docstring is its `--help`.
+All tools run on Python 3.12 (pinned in `.python-version`), with `uv run _tools/<name>.py`. Each one's docstring is its `--help`.
 
 ### Pipeline tools
 
@@ -224,7 +224,7 @@ All tools are Python 3.12+, run with `uv run _tools/<name>.py`. Each one's docst
 
 ### ICM structure tools
 
-These use the standard library only, so they also run as `python -I _tools/icm/<name>.py`.
+These use the standard library only and import nothing from `foundry_lib`, so they can be copied into any ICM workspace. In Foundry, run them with `uv run` like every other tool.
 
 | Tool | What it does |
 |---|---|
@@ -289,7 +289,7 @@ Most come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), 
 ### Prerequisites
 
 - macOS or Linux. Everything works on both; only notifications are macOS-only for now (on Linux, follow `run-log.md` instead).
-- [`uv`](https://docs.astral.sh/uv/getting-started/installation/), which also installs Python 3.12+ for you
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/), which also installs the pinned Python 3.12 for you
 - `git`, and the [GitHub CLI](https://cli.github.com/) logged in with `gh auth login`. Foundry uses it to create each product's private repo.
 - A coding agent CLI. [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) is the one to install: check that `claude --version` works and that you are logged in.
 - Whatever your stack needs. For `typescript-node`: Node.js LTS and [pnpm](https://pnpm.io/installation).

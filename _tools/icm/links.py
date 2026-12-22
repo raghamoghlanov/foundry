@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """List every relative link and input path that does not resolve. Exit 1 if there are any.
 
-Run from anywhere:
-    python -I _tools/icm/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
+Run from the Foundry root:
+    uv run _tools/icm/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
 ROOT defaults to the folder that holds _tools/. Standard library only.
 
 Checks every .md file outside dot-folders, node_modules/, _archive/, _templates/, raw/ and any

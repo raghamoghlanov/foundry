@@ -1,6 +1,6 @@
 # Coding standards
 
-How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `uv`. Product repos have their own file, copied from `_shared/stacks/<stack>/`.
+How Foundry's own code in `_tools/` is written: Python 3.12 (pinned in `.python-version`), run with `uv`. Product repos have their own file, copied from `_shared/stacks/<stack>/`.
 
 ## Naming
 - No single-character names, for variables, parameters or comprehensions. Write `[ticket for ticket in tickets if ticket.status == TicketStatus.DONE]`, not `[t for t in ts if t.status == TicketStatus.DONE]`.
@@ -22,7 +22,7 @@ How Foundry's own code in `_tools/` is written: Python 3.12 or later, run with `
 - Code that several tools share goes in `_tools/foundry_lib/`, one topic per file: a file holds only closely related functions. Put a helper in the file that owns its topic, or start a new one.
 - Import from the file that owns the function (`from foundry_lib.tickets import load_tickets`). `foundry_lib/__init__.py` re-exports nothing.
 - In `foundry_lib`, a leading underscore marks a function or method used only inside its own file.
-- The tools in `_tools/icm/` use the standard library only and import nothing from `foundry_lib`, so `python -I` can run them.
+- The tools in `_tools/icm/` use the standard library only and import nothing from `foundry_lib`, so they can go back into any ICM workspace unchanged. In Foundry they run with `uv run`, like every other tool.
 
 ## Functions
 - Type hints on every parameter and return value, except in tests.

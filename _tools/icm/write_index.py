@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write _index.md in each folder named: one line per note, built from the note itself.
 
-    python -I _tools/icm/write_index.py FOLDER [FOLDER ...]
+    uv run _tools/icm/write_index.py FOLDER [FOLDER ...]
 
 FOLDER is relative to the current folder or to the workspace root (the folder that holds _tools/);
 a folder that does not exist is skipped. A note is a .md file in the folder, or a subfolder with a
