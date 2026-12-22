@@ -1,7 +1,5 @@
 # Coding standards
 
-How Foundry's own code in `_tools/` is written: Python 3.12 (pinned in `.python-version`), run with `uv`. Product repos have their own file, copied from `_shared/stacks/<stack>/`.
-
 ## Naming
 - No single-character names, for variables, parameters or comprehensions. Write `[ticket for ticket in tickets if ticket.status == TicketStatus.DONE]`, not `[t for t in ts if t.status == TicketStatus.DONE]`.
 - Names say what a thing is, in full words: `feature_folder`, not `fdir`.
