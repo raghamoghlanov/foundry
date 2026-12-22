@@ -42,7 +42,8 @@ flowchart LR
     runner -- notifies --> owner
 ```
 
-### The context layers
+<details>
+<summary><strong>The context layers</strong></summary>
 
 Every agent session loads a small, predictable stack of files, from general to specific:
 
@@ -56,7 +57,10 @@ Every agent session loads a small, predictable stack of files, from general to s
 
 The stage contract (L2) is the control point. Its **Inputs** list names exactly which files to load and its **Do NOT load** line names what to leave out, so what an agent sees at each step is written down where anyone can read and change it.
 
-### Folder map
+</details>
+
+<details>
+<summary><strong>Folder map</strong></summary>
 
 | Folder | What it holds |
 |---|---|
@@ -69,7 +73,10 @@ The stage contract (L2) is the control point. Its **Inputs** list names exactly 
 | [`.agents/skills/`](.agents/skills/) | vendored agent skills (`.claude/skills` is a symlink to it) |
 | `.run/` | runtime only: the run lock and agent transcripts under `.run/logs/`. Ignored by git |
 
-### Where state lives
+</details>
+
+<details>
+<summary><strong>Where state lives</strong></summary>
 
 All state is frontmatter in markdown files, and each status has exactly one home:
 
@@ -80,6 +87,8 @@ All state is frontmatter in markdown files, and each status has exactly one home
 | ticket | `{repo}/features/{feature}/tickets/NN-slug.md` | `ready-for-agent` → `in-progress` → `in-review` → `done`, or `ready-for-human` |
 
 A feature's status names the stage it is in now, so `status.py` can always say what comes next. Feature and ticket status changes are commits in the product repo, which makes its git history the audit log.
+
+</details>
 
 ---
 
@@ -124,23 +133,36 @@ You are needed at four points (00, 01, 03, 04) plus unblocking. Everything from 
 
 Here is one product from idea to merged MVP. `{slug}` is the project's kebab-case name, which also becomes the repo name.
 
-### 1. Idea → brief (stage 00)
+<details>
+<summary><strong>1. Idea → brief (stage 00)</strong></summary>
 
 You describe the idea. The agent asks for a name and slug and runs `new_project.py`, which stamps `projects/{slug}/` from [`_templates/project/`](_templates/project/). It then grills you with the `grilling` skill on the problem, the users, MVP scope, non-goals and constraints, until nothing is left open, and fills `brief.md`. Technology questions go under "Open questions for 01". When you approve, the project moves to `active`.
 
-### 2. Brief → repo + decisions (stage 01)
+</details>
+
+<details>
+<summary><strong>2. Brief → repo + decisions (stage 01)</strong></summary>
 
 `create_repo.py` stamps [`_templates/product-repo/`](_templates/product-repo/) into `{repos_root}/{slug}`, runs `git init`, commits, and creates a private GitHub repo with `gh`. `new_feature.py` opens `features/mvp/`. The agent then grills with `grill-with-docs`. As each decision lands it writes an ADR to `docs/adr/` and each domain term to `GLOSSARY.md`. The stack is settled here and recorded both as an ADR and as `stack:` in the project record. The session ends with `features/mvp/grill.md`, the handoff to the spec.
 
-### 3. Scaffold (stage 02, new projects only)
+</details>
+
+<details>
+<summary><strong>3. Scaffold (stage 02, new projects only)</strong></summary>
 
 The agent scaffolds the repo following the stack template in `_shared/stacks/{stack}/` and the ADRs, using official generators and current stable versions. It copies the stack's `CODING_STANDARDS.md` and `commands.md` in and adds a CI workflow. `check_repo.py` must pass: the required files exist, and `install`, `check` and `build` are green. If no stack template fits, the agent drafts one for you to approve first.
 
-### 4. Spec and tickets (stages 03, 04)
+</details>
+
+<details>
+<summary><strong>4. Spec and tickets (stages 03, 04)</strong></summary>
 
 The agent writes `features/mvp/spec.md` from `grill.md` (not from the chat) and agrees the test seams with you. It then cuts the spec into vertical-slice tickets, `tickets/NN-slug.md`, each with `status: ready-for-agent` and a `blocked_by` list. When you approve the breakdown, the feature moves to `building`.
 
-### 5. The ticket loop (stages 05, 06, 07)
+</details>
+
+<details>
+<summary><strong>5. The ticket loop (stages 05, 06, 07)</strong></summary>
 
 `run_tickets.py` runs in the background and takes each unblocked ticket, lowest id first:
 
@@ -168,15 +190,24 @@ flowchart TD
 - The caps (3 implement attempts, 2 fix rounds, 45 minutes per agent run) live in [`foundry.toml`](_shared/foundry.toml). The pass rule lives in [`review-policy.md`](_shared/review-policy.md).
 - Only one loop runs at a time across all projects (`.run/lock`). Transcripts go to `.run/logs/{slug}/{feature}/`.
 
-### 6. Unblock
+</details>
+
+<details>
+<summary><strong>6. Unblock</strong></summary>
 
 When a ticket hits a cap, it becomes `ready-for-human` with a `## Blocked` section and you get a macOS notification. Start a session. The agent reads the ticket, the review and the transcripts, explains what went wrong, and offers two or three ways forward: clarify the ticket, change acceptance criteria, split it, allow a command, or fix it together. You choose by talking. The agent makes the change, records the decision under `## Comments`, requeues the ticket and restarts the loop.
 
-### 7. Every feature after the MVP
+</details>
+
+<details>
+<summary><strong>7. Every feature after the MVP</strong></summary>
 
 You ask for a feature, and it runs 01 → 03 → 04 → loop → 07. Stage 01 now works from the existing repo: the code map in its `AGENTS.md` tells the agent which code to open, and the existing ADRs and glossary keep new decisions consistent with old ones.
 
-### What ends up in the product repo
+</details>
+
+<details>
+<summary><strong>What ends up in the product repo</strong></summary>
 
 ```
 {slug}/
@@ -203,13 +234,16 @@ You ask for a feature, and it runs 01 → 03 → 04 → loop → 07. Stage 01 no
 └── src/ …                    the stack's own layout
 ```
 
+</details>
+
 ---
 
 ## Tools
 
 All tools run on Python 3.12 (pinned in `.python-version`), with `uv run _tools/<name>.py`. Each one's docstring is its `--help`.
 
-### Pipeline tools
+<details>
+<summary><strong>Pipeline tools</strong></summary>
 
 | Tool | Used in | What it does |
 |---|---|---|
@@ -222,7 +256,10 @@ All tools run on Python 3.12 (pinned in `.python-version`), with `uv run _tools/
 | [`run_tickets.py`](_tools/run_tickets.py) `<slug> <feature> [--ticket NN]` | 05–07 | the unattended loop described above |
 | [`notify.py`](_tools/notify.py) `"Title" "Message"` | runner | sends a notification on every channel in `[notify]` (macOS for now) |
 
-### ICM structure tools
+</details>
+
+<details>
+<summary><strong>ICM structure tools</strong></summary>
 
 These use the standard library only and import nothing from `foundry_lib`, so they can be copied into any ICM workspace. In Foundry, run them with `uv run` like every other tool.
 
@@ -231,15 +268,23 @@ These use the standard library only and import nothing from `foundry_lib`, so th
 | [`icm/links.py`](_tools/icm/links.py) | finds every relative markdown link and every contract input path that does not resolve. Exits 1 if any are broken. `--graph` writes the link graph as JSON lines. |
 | [`icm/write_index.py`](_tools/icm/write_index.py) `FOLDER…` | writes `_index.md` in each folder from its notes' frontmatter. Never edit an `_index.md` by hand. |
 
-### Shared library
+</details>
+
+<details>
+<summary><strong>Shared library</strong></summary>
 
 [`_tools/foundry_lib/`](_tools/foundry_lib/) holds code the tools share, one topic per file: `agents` (starting an agent CLI on a stage), `tickets`, `features`, `projects`, `git`, `code_map`, `repo_checks`, `run_lock`, `frontmatter`, `templates`, `config`, and a few smaller helpers. Tests live in [`_tools/tests/`](_tools/tests/) and run real commands against a throwaway Foundry with a fake agent CLI, never a model or the network.
+
+</details>
 
 ---
 
 ## Templates
 
 [`_templates/`](_templates/) holds blank starters. Tools stamp them by filling `{placeholders}`. Each product repo owns its copy after that, so later template changes do not reach existing repos.
+
+<details>
+<summary><strong>Template list</strong></summary>
 
 | Template | Stamped by | Becomes |
 |---|---|---|
@@ -252,9 +297,14 @@ These use the standard library only and import nothing from `foundry_lib`, so th
 | [`review.md`](_templates/review.md) | read by stage 06 | the review shape: line 1 `pass` or `fail: …`, then Standards, Spec, Summary |
 | [`code-map.md`](_templates/code-map.md) | read by stage 07 | the `## Code map` table: path, what it holds, what changes with it |
 
+</details>
+
 ---
 
 ## Shared reference and stacks
+
+<details>
+<summary><strong>Reference files and stacks</strong></summary>
 
 | File | What it holds |
 |---|---|
@@ -264,11 +314,16 @@ These use the standard library only and import nothing from `foundry_lib`, so th
 
 The first stack is [`typescript-node`](_shared/stacks/typescript-node/STACK.md): Node LTS, pnpm, strict TypeScript, Biome, Vitest, with Turborepo and Prisma when the ADRs call for them. Stage 02 drafts a new stack folder for you to approve when a project needs one that does not exist yet.
 
+</details>
+
 ---
 
 ## Skills
 
 [`.agents/skills/`](.agents/skills/) holds the skills the stages follow, read by path so every agent can use them, not only ones with a native skill system.
+
+<details>
+<summary><strong>Skill list</strong></summary>
 
 | Skill | Used by |
 |---|---|
@@ -281,6 +336,8 @@ The first stack is [`typescript-node`](_shared/stacks/typescript-node/STACK.md):
 | `icm-architect` | changing Foundry's own structure, drawing a full system map |
 
 Most come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), pinned to one commit. Every local edit is listed in [`UPSTREAM.md`](.agents/skills/UPSTREAM.md) so it can be reapplied after an upstream refresh.
+
+</details>
 
 ---
 
