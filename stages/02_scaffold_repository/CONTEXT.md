@@ -9,7 +9,7 @@ One job: turn the empty product repo into a working skeleton of the chosen stack
 - Working (this run): `{repo}/docs/adr/` (the stack decisions), `projects/{slug}/CONTEXT.md` (`stack:`)
 - Reference (every run): `_shared/stacks/{stack}/STACK.md`, `_shared/stacks/{stack}/CODING_STANDARDS.md`, `_shared/stacks/{stack}/commands.md`
 
-Do NOT load: other stacks, other projects, the feature's grill notes beyond what the ADRs say.
+Do NOT load: other stacks, other projects, the feature's grill summary beyond what the ADRs say.
 
 ## Process
 1. If `_shared/stacks/{stack}/` does not exist, draft `STACK.md`, `CODING_STANDARDS.md`, `commands.md` and `allowlist.toml` for it, modelled on `_shared/stacks/typescript-node/`, and get the owner's approval before scaffolding. Commit them in Foundry.

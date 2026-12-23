@@ -10,10 +10,10 @@ Foundry turns a polished idea into a working, private GitHub repository, and lat
 
 | | |
 |---|---|
-| **Factory** | This repository, renamed `foundry`. The only orchestrator. Every new project and every new feature starts here. |
-| **Product** | One repository per idea at `/Users/turbodizel/Home/github/<slug>/`, private on GitHub. It holds code plus its own knowledge (ADRs, glossary, specs, tickets), never stage contracts or skills. |
+| **Factory** | This repository, renamed `foundry`. The only place the pipeline runs from. Every new project and every new feature starts here. |
+| **Product repo** | One repository per project at `/Users/turbodizel/Home/github/<slug>/`, private on GitHub. It holds code plus its own knowledge (ADRs, glossary, specs, tickets), never stage contracts or skills. |
 | **Agents** | Claude Code, Codex and Antigravity (`agy` CLI); other agents can be added later as a `[cli.*]` block. `AGENTS.md` is the entry file; `CLAUDE.md` is a one-line pointer. A `GEMINI.md` pointer is added only if M1 shows Antigravity does not read `AGENTS.md` (Gemini CLI itself is deprecated). |
-| **Human role** | Approves at four checkpoints by talking to the agent, hears about failures only, unblocks stuck tickets by conversation. Never edits a ticket by hand. |
+| **Owner** | Approves at four checkpoints by talking to the agent, hears about failures only, unblocks stuck tickets by conversation. Never edits a ticket by hand. |
 
 ### The pipeline
 
@@ -27,8 +27,8 @@ Foundry turns a polished idea into a working, private GitHub repository, and lat
 | `05_implement` | `implement` + `tdd` | headless, one fresh agent per ticket, cwd product repo | code on branch `NN-slug` | runner runs `install`/`check`/`build`; 3 attempts |
 | `06_code_review` | `code-review` | headless, fresh agent, right after 05 | `features/<f>/tickets/NN-slug.review.md` (line 1 `pass` / `fail: <why>`) | pass rule below; 2 fix rounds |
 
-- **New project** = 00 → 01 → 02 → 03 → 04 → 05/06 loop. The MVP is simply the first feature, `features/mvp/`.
-- **New feature** for an existing project = 01 → 03 → 04 → 05/06 loop. Started from foundry.
+- **New project** = 00 → 01 → 02 → 03 → 04 → ticket loop (05/06). The MVP is simply the first feature, `features/mvp/`.
+- **New feature** for an existing project = 01 → 03 → 04 → ticket loop (05/06). Started from foundry.
 - **Unblock** (`ops/unblock/`) is not a numbered stage: it runs whenever a ticket is `ready-for-human`.
 
 ---
@@ -36,7 +36,7 @@ Foundry turns a polished idea into a working, private GitHub repository, and lat
 ## 2. Decisions (settled during the grilling session)
 
 **Structure**
-1. Foundry is the single orchestrator. Product repos carry no stage copies and no skills.
+1. The pipeline runs only from Foundry. Product repos carry no stage copies and no skills.
 2. Stage outputs land in the product repo, next to the code they describe. Foundry keeps one record per project (`projects/<slug>/`) that points at the repo. This breaks the ICM pipeline default (`stages/NN/output/`) on purpose; the root `CONTEXT.md` says so.
 3. Handoffs between stages are files, never the chat transcript, so any agent can resume any stage.
 4. One home per fact: feature and ticket status live only in the product repo. Foundry reads them with `_tools/status.py`.
@@ -63,15 +63,15 @@ Foundry turns a polished idea into a working, private GitHub repository, and lat
 
 14. Human checkpoints: 00, 01, 03, 04. You approve in chat; the agent advances the status line and commits.
 15. Machine checks use the stack's own commands from `docs/agents/commands.md` (keys `install`, `check`, `build`). TypeScript defaults: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm build`. Never name the script `ci`: `pnpm ci` is a pnpm built-in (clean install), verified on pnpm 12.26.0.
-16. Review passes when there is no breach of `CODING_STANDARDS.md` and no Spec finding (missing, wrong, or out-of-scope behaviour). Fowler smells are logged, never blocking.
-17. Caps: 3 implement attempts to get `check`/`build` green, then 2 fix-and-re-review rounds. Hitting either cap sends the ticket to `ready-for-human`.
+16. Review passes when there is no breach of `CODING_STANDARDS.md` and no Spec finding (missing, wrong, or out-of-scope behaviour). Fowler smells are logged, never fail a review.
+17. Caps: 3 implement attempts to get `check`/`build` green, then 2 fix rounds. Hitting either cap sends the ticket to `ready-for-human`.
 
 **Running**
 
-18. One 05/06 loop at a time across all projects (lock file).
+18. One ticket loop (05/06) at a time across all projects (lock file).
 19. Each headless agent starts fresh with cwd = product repo; the runner passes the contract, the ticket path and the foundry path. Skills are read by absolute path from foundry.
 20. Which CLI does each role is set in `_shared/foundry.toml` (`implement`, `review`). Default: Claude Code for both. Switching the reviewer to Codex is a one-line edit.
-21. Permissions: allowlist, not bypass. Claude Code: `--permission-mode acceptEdits` plus `--allowedTools` from the stack's allowlist. Codex: `-s workspace-write` with network enabled for installs. Antigravity: `--mode accept-edits` plus `--sandbox`, with the allowlist passed through `--settings` if its settings support one (checked in M5). A command outside the list blocks the ticket with the reason; widening the list happens in unblock, with your approval.
+21. Permissions: allowlist, not bypass. Claude Code: `--permission-mode acceptEdits` plus `--allowedTools` from the stack's allowlist. Codex: `-s workspace-write` with network enabled for installs. Antigravity: `--mode accept-edits` plus `--sandbox`, with the allowlist passed through `--settings` if its settings support one (checked in M5). A command outside the list leaves the ticket stuck, with the reason; widening the list happens in unblock, with your approval.
 22. Notifications: macOS notification plus `features/<f>/run-log.md`, through one `_tools/notify.py`. Telegram is a follow-up.
 
 **Tooling**
@@ -106,7 +106,7 @@ foundry/
 │  └─ 06_code_review/CONTEXT.md
 ├─ ops/
 │  └─ unblock/CONTEXT.md        talk a ready-for-human ticket back to ready-for-agent
-├─ projects/                    record library: one folder per product (ignored by git)
+├─ projects/                    record library: one folder per project (ignored by git)
 │  ├─ _index.md                 generated (uv run _tools/icm/write_index.py projects)
 │  └─ <slug>/
 │     ├─ CONTEXT.md             record frontmatter: status, repo, remote, stack, created
@@ -119,7 +119,7 @@ foundry/
 │        ├─ STACK.md            technologies, when to pick each, scaffolding guidance, test-DB policy
 │        ├─ CODING_STANDARDS.md copied to the product repo in 02 (stub for now)
 │        ├─ commands.md         default install/check/build, copied to docs/agents/commands.md
-│        └─ allowlist.toml      commands unattended agents may run for this stack
+│        └─ allowlist.toml      commands headless agents may run for this stack
 ├─ _templates/
 │  ├─ project/                  CONTEXT.md, brief.md
 │  ├─ product-repo/             ICM skeleton stamped in 01
@@ -138,7 +138,7 @@ foundry/
 │  ├─ new_feature.py            stamp features/<f>/ from _templates/feature
 │  ├─ set_status.py             change a status line, commit, push (stages and unblock use it)
 │  ├─ check_repo.py             run install/check/build from commands.md, write the verdict
-│  ├─ run_tickets.py            the 05/06 loop
+│  ├─ run_tickets.py            the ticket loop (05/06)
 │  ├─ notify.py                 macOS now, Telegram later
 │  ├─ icm/                      links.py, write_index.py: from icm-architect, rewritten for readability
 │  ├─ foundry_lib/              shared helpers, one topic per file
@@ -190,7 +190,7 @@ blocked_by: ["01", "02"]
 
 - [ ] Acceptance criterion 1
 
-## Blocked        (written by the runner when it gives up)
+## Stuck        (written by the runner when it gives up)
 ## Comments       (decisions from unblock conversations)
 ```
 
@@ -226,7 +226,7 @@ Each contract follows the ICM stage template: Inputs (working / reference, exact
 
 **04_to_tickets**
 - Inputs: `features/<f>/spec.md`, ADRs, code; `$REPO/docs/agents/issue-tracker.md`; `.agents/skills/to-tickets/`.
-- Process: vertical tracer-bullet slices, each sized for one fresh context, with blocking edges; quiz you on granularity and edges.
+- Process: vertical tracer-bullet slices, each sized for one fresh context, with its blockers named; quiz you on granularity and blockers.
 - Output: `features/<f>/tickets/NN-slug.md` (`ready-for-agent`). Commit, push.
 - Check: you approve → status `building`; the agent offers to start `uv run _tools/run_tickets.py <slug> <f>` in the background.
 
@@ -243,7 +243,7 @@ Each contract follows the ICM stage template: Inputs (working / reference, exact
 - Check: the runner reads line 1.
 
 **ops/unblock**
-- Inputs: `uv run _tools/status.py`, the blocked ticket (`## Blocked`), its `review.md`, the last transcripts in `.run/`.
+- Inputs: `uv run _tools/status.py`, the stuck ticket (`## Stuck`), its `review.md`, the last transcripts in `.run/`.
 - Process: explain why it is stuck and propose options; agree a way forward with you. Then the agent records the decision under `## Comments`, adjusts acceptance criteria, writes an ADR if the decision qualifies, widens `allowlist.toml` if you approved a command, and decides keep-branch or reset-branch.
 - Output: ticket back to `ready-for-agent`, committed. Offers to restart the loop.
 
@@ -287,17 +287,17 @@ loop:
   for attempt 1..3:                              # implement
       run agent(role=implement, contract 05, ticket, last failure)
       run install, check, build ourselves → green? break
-  not green → block(t, "check/build", last output); continue
+  not green → mark_stuck(t, "check/build", last output); continue
   status in-review
   for round 0..2:                                # review
       run agent(role=review, contract 06) → review.md line 1
       pass → break
-      round < 2 → run agent(implement, fix mode, review.md); re-run check/build (red → block)
-  fail → block(t, "review", review.md); continue
+      round < 2 → run agent(implement, fix mode, review.md); re-run check/build (red → stuck)
+  fail → mark_stuck(t, "review", review.md); continue
   merge --no-ff into main; delete branch; push; status done; run-log line; commit + push
 finish: check + build on main; feature done if every ticket done; notify summary; release lock
 
-block(t, why, evidence): write ## Blocked, status ready-for-human, run-log line, commit on main, notify
+mark_stuck(t, why, evidence): write ## Stuck, status ready-for-human, run-log line, commit on main, notify
 ```
 
 - Agent invocation is a template from `foundry.toml`, so adding a CLI is config, not code:
@@ -332,7 +332,7 @@ channels = ["macos"]
 
 - Only the runner changes ticket status, merges and pushes during the loop. Agents edit code and commit on their branch.
 - Raw transcripts go to `.run/logs/<project>/<feature>/<NN>-<step>-<n>.log` for unblock to read.
-- Tested with a fake CLI (`[cli.fake]`, a script that makes scripted edits) so the loop, caps, merge and block paths are covered by pytest without calling a model.
+- Tested with a fake CLI (`[cli.fake]`, a script that makes scripted edits) so the loop, caps, merge and stuck paths are covered by pytest without calling a model.
 
 ---
 
@@ -347,7 +347,7 @@ Each milestone ends at a check. Nothing starts until the previous one passes.
 | M2 | **Vendor skills.** Fetch `61703f8`, copy the list in §6 plus `icm-architect`, license, `UPSTREAM.md`, apply edits, symlink `.claude/skills`. | no "Skill tool" left in the tree; every edit listed in `UPSTREAM.md` |
 | M3 | **Templates and first stack.** `_templates/*`, product-repo skeleton, `_shared/stacks/typescript-node/*`, `review-policy.md`. | stamping a dummy repo by hand passes the product walk test |
 | M4 | **Interactive stages and tools.** Contracts 00–04 and `ops/unblock`; `new_project.py`, `create_repo.py`, `check_repo.py`, `status.py`; boot routine in `AGENTS.md`. | pytest green; a cold agent opening foundry follows the boot routine |
-| M5 | **Runner.** Contracts 05/06, `run_tickets.py`, `notify.py`, fake-CLI tests for: happy path, check failure ×3, review fail ×2, blocked-by ordering, lock held. | pytest green |
+| M5 | **Runner.** Contracts 05/06, `run_tickets.py`, `notify.py`, fake-CLI tests for: happy path, check failure ×3, review fail ×2, blocker ordering, lock held. | pytest green |
 | M6 | **End-to-end dry run** on a toy idea (e.g. a small TypeScript CLI) with Claude Code, then one ticket reviewed by Codex. Fix the structure where it fails, then delete `PLAN.md`. | toy repo on GitHub with a merged MVP; walk test passes in both repos |
 
 ## 9. Follow-ups (not in this build)
@@ -362,7 +362,7 @@ Each milestone ends at a check. Nothing starts until the previous one passes.
 ## 10. Risks and limits
 
 - **Headless flags drift** between CLI versions. Verified now: Claude Code 2.1.351 (`-p`, `--add-dir`, `--allowedTools`, `--permission-mode`), Codex 0.178.0 (`exec`, `-C`, `--add-dir`, `-s`, `-c`), Antigravity `agy` 1.6.0 (`-p`, `--add-dir`, `--mode`, `--sandbox`, `--settings`, `--print-timeout`). Not verified yet: the Codex network setting and whether `agy --settings` accepts a command allowlist. `foundry.toml` keeps them in one place.
-- **Allowlist friction**: early runs will block on missing commands. Expected; each one is widened once, in unblock.
+- **Allowlist friction**: early runs will leave tickets stuck on missing commands. Expected; each one is widened once, in unblock.
 - **Stacks that need services** (Prisma + a database) need a test-database policy in `STACK.md` (e.g. Docker Postgres or SQLite for tests) before the first such project.
 - **Cost and time**: each ticket is at least two fresh agent runs. Ticket size (one fresh context) keeps each bounded; `agent_timeout_min` caps runaways.
 - **ICM's limit**: sequential, checked work. Parallel multi-agent work and real-time collaboration are outside it (follow-up 5).

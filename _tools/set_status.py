@@ -4,7 +4,7 @@
     uv run _tools/set_status.py <slug> <feature> <status> [-m "message"]
     uv run _tools/set_status.py <slug> <feature> --ticket <NN> <status> [-m "message"]
 
-Stages call this when the owner approves a check; unblock calls it to requeue a ticket.
+Stages call this when a stage check passes; unblock calls it to requeue a ticket.
 Feature and ticket status commit on the product repo's main and push. Project records are not in git.
 """
 from enum import StrEnum

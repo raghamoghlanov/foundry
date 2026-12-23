@@ -1,4 +1,4 @@
-"""The install, check and build commands a product repo declares in docs/agents/commands.md."""
+"""The repo checks: the install, check and build commands a product repo declares in docs/agents/commands.md."""
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -15,7 +15,7 @@ class CheckStep(StrEnum):
     INSTALL = "install"
     # Check the code: lint, types and tests, whatever the stack uses.
     CHECK = "check"
-    # Build the product.
+    # Build the project.
     BUILD = "build"
 
 

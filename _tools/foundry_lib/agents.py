@@ -28,7 +28,7 @@ class AgentMode(StrEnum):
     """What an agent is asked to do in this run. The stage contracts name these modes."""
     # First attempt at a ticket.
     IMPLEMENT = "implement"
-    # Another attempt, after a failed check or an attempt without commits; the evidence file says which.
+    # Another attempt, after failed repo checks or an attempt without commits; the evidence file says which.
     RETRY = "retry"
     # Fix what a failed review found; the evidence file is that review.
     FIX = "fix"

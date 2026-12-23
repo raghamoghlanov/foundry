@@ -12,19 +12,19 @@ Grill the idea, open the repo, scaffold it, specify a feature, cut it into ticke
 | `02_scaffold_repository` | scaffold code for the chosen stack | `install`, `check`, `build` pass |
 | `03_to_spec` | write the feature spec | owner approves |
 | `04_to_tickets` | cut the spec into tickets | owner approves |
-| `05_implement` | build one ticket on its branch | runner runs `check` and `build` |
+| `05_implement` | build one ticket on its branch | the runner's repo checks pass |
 | `06_code_review` | review that ticket cold | `review.md` line 1 says `pass` |
 | `07_map_code` | redraw the code map in the repo's `AGENTS.md`, once per finished feature | every mapped path exists |
 
-- **New project:** 00 → 01 → 02 → 03 → 04 → 05/06 loop → 07. The MVP is the first feature, `features/mvp/`.
-- **New feature:** 01 → 03 → 04 → 05/06 loop → 07. Always started here, never in the product repo.
+- **New project:** 00 → 01 → 02 → 03 → 04 → ticket loop (05/06) → 07. The MVP is the first feature, `features/mvp/`.
+- **New feature:** 01 → 03 → 04 → ticket loop (05/06) → 07. Always started here, never in the product repo.
 - **Stuck ticket:** [ops/unblock](ops/unblock/CONTEXT.md), whenever a ticket is `ready-for-human`.
 
 Each stage's own `CONTEXT.md` holds its inputs, process, outputs and check.
 
-## Factory and product
+## Factory and project
 - Factory (stable, every run): `_shared/`, `_templates/`, `.agents/skills/`, the stage contracts.
-- Product (new each run): `projects/{slug}/` here (ignored by git), and everything a stage writes into `{repo}`.
+- Project (new each run): `projects/{slug}/` here (ignored by git), and everything a stage writes into `{repo}`.
 
 ## Status
 
@@ -37,7 +37,7 @@ Each stage's own `CONTEXT.md` holds its inputs, process, outputs and check.
 A feature's status names the stage it is in now. `uv run _tools/status.py` reads all of them; nothing else stores a copy.
 
 ## Invariants broken on purpose
-- **A failed 07 check does not hold the feature.** The code is already merged and green; the old map stays and the next feature redraws it.
+- **A failed 07 stage check does not hold the feature.** The code is already merged and green; the old map stays and the next feature redraws it.
 - **Stage outputs live in the product repo, not in `stages/NN/output/`.** ADRs, specs and tickets belong next to the code they describe, and the next stage reads them there. Stage folders hold only their contract.
-- **05, 06 and 07 exceed the ~8k-token step budget.** Implementing, reviewing and mapping must read code. Their contracts keep the non-code inputs small.
+- **05, 06 and 07 exceed the ~8k-token stage budget.** Implementing, reviewing and mapping must read code. Their contracts keep the non-code inputs small.
 - **Status changes are commits in another repo.** The product repo's git history is the audit log for every status line.

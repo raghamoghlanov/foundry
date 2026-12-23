@@ -12,7 +12,7 @@ class CodeMapOutcome(StrEnum):
     """What stage 07 did to the code map, as written in the run log."""
     # The new map is in AGENTS.md.
     UPDATED = "updated"
-    # The new map was unusable or broke the repo's checks, so AGENTS.md stays as it was.
+    # The new map was unusable or broke the repo checks, so AGENTS.md stays as it was.
     NOT_UPDATED = "not updated"
 
 

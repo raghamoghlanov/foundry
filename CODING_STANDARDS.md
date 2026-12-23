@@ -30,7 +30,7 @@ type: policy
 - A docstring when the name and types do not already say it: what comes back, or why.
 
 ## Errors
-- Raise `FoundryError` for a problem the user must fix, with a message that says what is wrong and where. `run_tool` prints it and exits 1.
+- Raise `FoundryError` for a problem the owner must fix, with a message that says what is wrong and where. `run_tool` prints it and exits 1.
 - Let unexpected errors crash with their traceback. Never catch a bare `Exception`.
 
 ## Testing

@@ -1,4 +1,4 @@
-"""Project records: one folder per product under projects/."""
+"""Project records: one folder per project under projects/."""
 import sys
 from dataclasses import dataclass
 from enum import StrEnum

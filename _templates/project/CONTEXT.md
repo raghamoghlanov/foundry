@@ -10,7 +10,7 @@ created: "{date}"
 ---
 # {project_name}
 
-One record per product. Status: `briefing` (00 running) → `active` (brief approved) → `archived`.
+One project record per project. Status: `briefing` (00 running) → `active` (brief approved) → `archived`.
 
 - Brief: [brief.md](brief.md)
 - Repo: `{repo}`. Features, specs, tickets and ADRs live there, not here.

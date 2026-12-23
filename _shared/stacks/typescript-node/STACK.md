@@ -34,5 +34,5 @@ Anything else (web framework, UI library, queue, auth) is decided in 01 and reco
 ## Test database
 A project with a database needs a test-database policy before its first ticket: decide it in 01 (ADR). Default proposal: PostgreSQL in Docker Compose for local runs and as a CI service, with each test run using a fresh schema. Tests must not depend on a developer's local data.
 
-## Unattended agents
+## Headless agents
 The commands agents may run in this stack are in [allowlist.toml](allowlist.toml).

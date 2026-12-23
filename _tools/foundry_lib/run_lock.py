@@ -34,7 +34,8 @@ def hold_run_lock(project_slug: str, feature: str) -> Iterator[None]:
 def _acquire(project_slug: str, feature: str) -> None:
     holder = read_lock_holder()
     if holder:
-        raise FoundryError(f"a loop is already running: {holder['project']}/{holder['feature']} (pid {holder['pid']})")
+        raise FoundryError(f"a ticket loop is already running: {holder['project']}/{holder['feature']} "
+                           f"(pid {holder['pid']})")
     LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
     LOCK_FILE.write_text(json.dumps(
         {"pid": os.getpid(), "project": project_slug, "feature": feature, "started": now()}))

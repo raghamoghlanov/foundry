@@ -16,8 +16,8 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | Folder | What it holds |
 |---|---|
 | `stages/` | the pipeline, 00 to 07, one contract each |
-| `ops/unblock/` | talking a stuck ticket back onto the line |
-| `projects/` | one record per product: brief, repo path, status (index: `projects/_index.md`). Kept on this machine, not in git |
+| `ops/unblock/` | talking a stuck ticket back into the ticket loop |
+| `projects/` | the project records: brief, repo path, status (index: `projects/_index.md`). Kept on this machine, not in git |
 | `_shared/` | factory reference: `foundry.toml`, review policy, stack templates |
 | `_templates/` | blank starters the tools stamp out |
 | `_tools/` | scripts, run with `uv run _tools/<name>.py`; ICM structure tools are in `icm/` (`links.py` checks every link, `write_index.py` writes `_index.md` files); shared helpers are in `foundry_lib/`, one topic per file |
@@ -39,8 +39,9 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | asked for status | `uv run _tools/status.py` | report what it prints |
 
 ## Rules
-- Nothing moves on until the current stage's check passes.
+- Nothing moves on until the current stage check passes.
 - The owner never edits tickets or status lines. Stages, the runner and unblock change them, after the owner agrees in chat.
 - In contracts, `{foundry}` is this folder and `{repo}` is the product repo path in `projects/{slug}/CONTEXT.md`.
 - Skills are read from `.agents/skills/<name>/SKILL.md` by path, so every agent can follow them.
+- Talking about Foundry or changing its files: use the terms in [GLOSSARY.md](GLOSSARY.md), and add a new term there once the owner settles it.
 - Changing anything in `_tools/`: follow [CODING_STANDARDS.md](CODING_STANDARDS.md).

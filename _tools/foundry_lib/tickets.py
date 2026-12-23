@@ -16,7 +16,7 @@ class TicketStatus(StrEnum):
     IN_PROGRESS = "in-progress"
     # install, check and build pass; an agent is reviewing the code (stage 06).
     IN_REVIEW = "in-review"
-    # The agents could not finish; the ticket's ## Blocked section says why. The owner unblocks it.
+    # The agents could not finish; the ticket's ## Stuck section says why. The owner unblocks it.
     READY_FOR_HUMAN = "ready-for-human"
     # The review passed and the branch is merged into main.
     DONE = "done"

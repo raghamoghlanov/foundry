@@ -44,18 +44,18 @@ class Report:
         return {title: items for title, items in all_sections.items() if items}
 
 
-def find_blocked_reason(ticket: Ticket) -> str:
-    """The first line of text under the ticket's ## Blocked heading."""
+def find_stuck_reason(ticket: Ticket) -> str:
+    """The first line of text under the ticket's ## Stuck heading."""
     _, body = read_markdown(ticket.path)
-    _, _, blocked_section = body.partition("## Blocked")
-    for line in blocked_section.strip().splitlines():
+    _, _, stuck_section = body.partition("## Stuck")
+    for line in stuck_section.strip().splitlines():
         if line.strip() and not line.startswith("#"):
             return line.strip()
     return "see ticket"
 
 
-def describe_blocked_ticket(feature_name: str, ticket: Ticket) -> str:
-    return f"{feature_name} ticket {ticket.id} {ticket.title}: {find_blocked_reason(ticket)}\n    {ticket.path}"
+def describe_stuck_ticket(feature_name: str, ticket: Ticket) -> str:
+    return f"{feature_name} ticket {ticket.id} {ticket.title}: {find_stuck_reason(ticket)}\n    {ticket.path}"
 
 
 def describe_feature(feature_name: str, status: str, tickets: list[Ticket]) -> str:
@@ -93,7 +93,7 @@ def report_feature(report: Report, project: Project, feature_folder: Path) -> st
     feature_name = f"{project.slug}/{feature_folder.name}"
     status = read_feature_status(feature_folder) or "?"
     tickets = load_tickets(feature_folder)
-    report.needs_owner.extend(describe_blocked_ticket(feature_name, ticket)
+    report.needs_owner.extend(describe_stuck_ticket(feature_name, ticket)
                               for ticket in tickets if ticket.status == TicketStatus.READY_FOR_HUMAN)
     if status != FeatureStatus.DONE:
         report.in_flight.append(describe_feature(feature_name, status, tickets))

@@ -20,7 +20,7 @@ class FeatureStatus(StrEnum):
     TICKETS = "tickets"
     # The ticket loop may run: it implements, reviews and merges the tickets, then maps the code (stages 05 to 07).
     BUILDING = "building"
-    # Every ticket is merged and main passes its checks.
+    # Every ticket is merged and main passes the repo checks.
     DONE = "done"
 
 

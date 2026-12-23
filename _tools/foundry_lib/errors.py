@@ -1,5 +1,5 @@
-"""The error every tool reports to the user."""
+"""The error every tool reports to the owner."""
 
 
 class FoundryError(Exception):
-    """A problem the user must fix; tools print it and exit 1."""
+    """A problem the owner must fix; tools print it and exit 1."""

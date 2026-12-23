@@ -25,18 +25,18 @@ def test_happy_path_merges_in_dependency_order(world):
     assert not (world.root / ".run" / "lock").exists()
 
 
-def test_red_check_blocks_after_three_attempts(world):
+def test_red_check_leaves_ticket_stuck_after_three_attempts(world):
     start_building(world, ("01", "first"), ("02", "second", ["01"]))
     result = world.run_tool("run_tickets", "demo", "mvp", mode="badcheck")
     assert world.status_of("features/mvp/tickets/01-first.md") == "ready-for-human"
-    assert world.status_of("features/mvp/tickets/02-second.md") == "ready-for-agent"  # blocked by 01
+    assert world.status_of("features/mvp/tickets/02-second.md") == "ready-for-agent"  # its blocker 01 is not done
     assert world.agent_calls() == ["implement", "retry", "retry"]
     ticket = (world.repo / "features/mvp/tickets/01-first.md").read_text()
-    assert "## Blocked" in ticket and "after 3 attempts" in ticket
+    assert "## Stuck" in ticket and "after 3 attempts" in ticket
     assert world.git("branch", "--list", "01-first").strip() == "01-first"
     assert world.git("rev-parse", "--abbrev-ref", "HEAD") == "main"
     assert not (world.repo / "BROKEN").exists()
-    assert "1 blocked" in result.stdout
+    assert "1 stuck" in result.stdout
     assert world.status_of("features/mvp/feature.md") == "building"
 
 
@@ -47,7 +47,7 @@ def test_failed_review_is_fixed_then_merged(world):
     assert world.status_of("features/mvp/tickets/01-first.md") == "done"
 
 
-def test_review_that_never_passes_blocks_after_two_fix_rounds(world):
+def test_review_that_never_passes_leaves_ticket_stuck_after_two_fix_rounds(world):
     start_building(world, ("01", "first"))
     world.run_tool("run_tickets", "demo", "mvp", mode="badreview")
     assert world.agent_calls() == ["implement", "review", "fix", "review", "fix", "review"]
@@ -79,14 +79,14 @@ def test_loop_refuses_a_feature_that_is_not_building(world):
     assert result.returncode == 1 and "not 'building'" in result.stderr
 
 
-def test_status_reports_blocked_ticket(world):
+def test_status_reports_stuck_ticket(world):
     start_building(world, ("01", "first"))
     world.run_tool("run_tickets", "demo", "mvp", mode="badcheck")
     report = world.run_tool("status").stdout
     assert "Needs you" in report and "ticket 01" in report
 
 
-def test_set_status_requeues_a_blocked_ticket(world):
+def test_set_status_requeues_a_stuck_ticket(world):
     start_building(world, ("01", "first"))
     world.run_tool("run_tickets", "demo", "mvp", mode="badcheck")
     world.run_tool("set_status", "demo", "mvp", "--ticket", "01", "ready-for-agent", "-m", "mvp: ticket 01 unblocked")
