@@ -15,23 +15,23 @@ across all projects (.run/lock). Agent transcripts go to .run/logs/<slug>/<featu
 import shutil
 from pathlib import Path
 
-from foundry_lib.agents import AgentLauncher, AgentMode, AgentRole, AgentTask
-from foundry_lib.clock import now
-from foundry_lib.code_map import (CodeMapOutcome, extract_code_map, find_code_map_problem, insert_code_map,
+from core.agents import AgentLauncher, AgentMode, AgentRole, AgentTask
+from core.clock import now
+from core.code_map import (CodeMapOutcome, extract_code_map, find_code_map_problem, insert_code_map,
                                   list_mapped_paths)
-from foundry_lib.command_line import create_parser, run_tool
-from foundry_lib.config import ROOT, load_config
-from foundry_lib.errors import FoundryError
-from foundry_lib.features import FeatureStatus, find_feature_folder, read_feature_status
-from foundry_lib.frontmatter import set_fields
-from foundry_lib.git import (MAIN_BRANCH, commit_all, current_branch, git, has_remote, has_uncommitted_changes,
+from core.command_line import create_parser, run_tool
+from core.config import ROOT, load_config
+from core.errors import FoundryError
+from core.features import FeatureStatus, find_feature_folder, read_feature_status
+from core.frontmatter import set_fields
+from core.git import (MAIN_BRANCH, commit_all, current_branch, git, has_remote, has_uncommitted_changes,
                              push)
-from foundry_lib.processes import last_lines
-from foundry_lib.projects import load_project
-from foundry_lib.repo_checks import load_check_commands, run_checks
-from foundry_lib.run_lock import hold_run_lock
-from foundry_lib.tickets import Ticket, TicketStatus, find_ready_tickets, load_tickets, normalize_ticket_id
-from foundry_lib.verdicts import Verdict
+from core.processes import last_lines
+from core.projects import load_project
+from core.repo_checks import load_check_commands, run_checks
+from core.run_lock import hold_run_lock
+from core.tickets import Ticket, TicketStatus, find_ready_tickets, load_tickets, normalize_ticket_id
+from core.verdicts import Verdict
 from notify import notify
 
 MAP_BRANCH = "foundry-code-map"  # thrown away after stage 07

@@ -3,7 +3,7 @@ import argparse
 import sys
 from collections.abc import Callable
 
-from foundry_lib.errors import FoundryError
+from core.errors import FoundryError
 
 
 def create_parser(description: str) -> argparse.ArgumentParser:

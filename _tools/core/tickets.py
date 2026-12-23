@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from foundry_lib.frontmatter import read_markdown
+from core.frontmatter import read_markdown
 
 REVIEW_SUFFIX = ".review.md"
 

@@ -10,13 +10,13 @@ Feature and ticket status commit on the product repo's main and push. Project re
 from enum import StrEnum
 from pathlib import Path
 
-from foundry_lib.command_line import create_parser, run_tool
-from foundry_lib.errors import FoundryError
-from foundry_lib.features import FeatureStatus, find_feature_folder
-from foundry_lib.frontmatter import set_fields
-from foundry_lib.git import MAIN_BRANCH, commit_all, current_branch, push
-from foundry_lib.projects import Project, ProjectStatus, load_project, reindex_projects
-from foundry_lib.tickets import Ticket, TicketStatus, load_tickets, normalize_ticket_id
+from core.command_line import create_parser, run_tool
+from core.errors import FoundryError
+from core.features import FeatureStatus, find_feature_folder
+from core.frontmatter import set_fields
+from core.git import MAIN_BRANCH, commit_all, current_branch, push
+from core.projects import Project, ProjectStatus, load_project, reindex_projects
+from core.tickets import Ticket, TicketStatus, load_tickets, normalize_ticket_id
 
 
 def check_status(kind: str, status: str, allowed_statuses: type[StrEnum]) -> None:

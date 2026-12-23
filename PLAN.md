@@ -141,8 +141,8 @@ foundry/
 │  ├─ run_tickets.py            the ticket loop (05/06)
 │  ├─ notify.py                 macOS now, Telegram later
 │  ├─ icm/                      links.py, write_index.py: from icm-architect, rewritten for readability
-│  ├─ foundry_lib/              shared helpers, one topic per file
-│  └─ tests/                    pytest, with a fake agent CLI
+│  ├─ core/                     shared helpers, one topic per file
+│  └─ tests/                    pytest for the commands, with a fake agent CLI; icm/ and core/ hold their own tests/
 └─ .run/                        gitignored: lock file, scaffold check reports, raw agent transcripts per ticket attempt
 ```
 

@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from foundry_lib.errors import FoundryError
-from foundry_lib.frontmatter import read_markdown
-from foundry_lib.processes import run
+from core.errors import FoundryError
+from core.frontmatter import read_markdown
+from core.processes import run
 
 
 class CheckStep(StrEnum):

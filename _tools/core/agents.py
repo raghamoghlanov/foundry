@@ -5,10 +5,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from foundry_lib.config import ROOT
-from foundry_lib.errors import FoundryError
-from foundry_lib.projects import Project
-from foundry_lib.tickets import Ticket
+from core.config import ROOT
+from core.errors import FoundryError
+from core.projects import Project
+from core.tickets import Ticket
 
 TIMEOUT_EXIT_CODE = 124
 NO_VALUE = "none"  # what a placeholder says when the task has nothing for it

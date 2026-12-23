@@ -1,7 +1,7 @@
 """Launching an agent CLI, without the ticket loop around it."""
-from foundry_lib.agents import AgentLauncher, AgentTask
-from foundry_lib.projects import Project
-from foundry_lib.tickets import Ticket
+from core.agents import AgentLauncher, AgentTask
+from core.projects import Project
+from core.tickets import Ticket
 
 HANGING_AGENT = ["sh", "-c", "echo 'café: first words'; echo 'a warning' >&2; exec sleep 30"]
 

@@ -2,7 +2,7 @@
 import shutil
 from pathlib import Path
 
-from foundry_lib.errors import FoundryError
+from core.errors import FoundryError
 
 IGNORED_FILES = {".DS_Store"}
 

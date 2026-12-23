@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from foundry_lib.errors import FoundryError
+from core.errors import FoundryError
 
 OPENING_MARK = "---\n"
 CLOSING_MARK = "\n---"

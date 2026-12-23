@@ -4,15 +4,15 @@
 
 Stamps _templates/feature into {repo}/features/<feature>/ with status grilling, commits and pushes.
 """
-from foundry_lib.clock import today
-from foundry_lib.command_line import create_parser, run_tool
-from foundry_lib.config import ROOT
-from foundry_lib.errors import FoundryError
-from foundry_lib.features import FeatureStatus
-from foundry_lib.git import commit_all, push
-from foundry_lib.projects import load_project
-from foundry_lib.slugs import check_slug
-from foundry_lib.templates import stamp_template
+from core.clock import today
+from core.command_line import create_parser, run_tool
+from core.config import ROOT
+from core.errors import FoundryError
+from core.features import FeatureStatus
+from core.git import commit_all, push
+from core.projects import load_project
+from core.slugs import check_slug
+from core.templates import stamp_template
 
 
 def main() -> None:

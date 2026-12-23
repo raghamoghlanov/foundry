@@ -261,7 +261,7 @@ All tools run on Python 3.12 (pinned in `.python-version`), with `uv run _tools/
 <details>
 <summary><strong>ICM structure tools</strong></summary>
 
-These use the standard library only and import nothing from `foundry_lib`, so they can be copied into any ICM workspace. In Foundry, run them with `uv run` like every other tool.
+These use the standard library only and import nothing from `core`, so they can be copied into any ICM workspace. In Foundry, run them with `uv run` like every other tool.
 
 | Tool | What it does |
 |---|---|
@@ -273,7 +273,9 @@ These use the standard library only and import nothing from `foundry_lib`, so th
 <details>
 <summary><strong>Shared library</strong></summary>
 
-[`_tools/foundry_lib/`](_tools/foundry_lib/) holds code the tools share, one topic per file: `agents` (starting an agent CLI on a stage), `tickets`, `features`, `projects`, `git`, `code_map`, `repo_checks`, `run_lock`, `frontmatter`, `templates`, `config`, and a few smaller helpers. Tests live in [`_tools/tests/`](_tools/tests/) and run real commands against a throwaway Foundry with a fake agent CLI, never a model or the network.
+[`_tools/core/`](_tools/core/) holds code the tools share, one topic per file: `agents` (starting an agent CLI on a stage), `tickets`, `features`, `projects`, `git`, `code_map`, `repo_checks`, `run_lock`, `frontmatter`, `templates`, `config`, and a few smaller helpers. Its tests are in [`_tools/core/tests/`](_tools/core/tests/).
+
+Tests sit next to the code they cover: [`_tools/icm/tests/`](_tools/icm/tests/) for the ICM structure tools, and [`_tools/tests/`](_tools/tests/) for the commands directly in `_tools/`. The command tests run the real tools against a throwaway Foundry with a fake agent CLI. No test calls a model or the network.
 
 </details>
 

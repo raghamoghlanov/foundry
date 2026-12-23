@@ -1,7 +1,7 @@
 """Names that are safe to use as folders, branches and repositories."""
 import re
 
-from foundry_lib.errors import FoundryError
+from core.errors import FoundryError
 
 KEBAB_CASE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 

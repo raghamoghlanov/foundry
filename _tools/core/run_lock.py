@@ -4,9 +4,9 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from foundry_lib.clock import now
-from foundry_lib.config import ROOT
-from foundry_lib.errors import FoundryError
+from core.clock import now
+from core.config import ROOT
+from core.errors import FoundryError
 
 LOCK_FILE = ROOT / ".run" / "lock"
 

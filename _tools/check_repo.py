@@ -6,12 +6,12 @@ Writes .run/logs/<slug>/check.md: line 1 is `pass` or `fail: <why>`. Exit code 0
 """
 from pathlib import Path
 
-from foundry_lib.clock import now
-from foundry_lib.command_line import create_parser, run_tool
-from foundry_lib.processes import last_lines
-from foundry_lib.projects import Project, load_project
-from foundry_lib.repo_checks import CheckResult, load_check_commands, run_checks
-from foundry_lib.verdicts import Verdict
+from core.clock import now
+from core.command_line import create_parser, run_tool
+from core.processes import last_lines
+from core.projects import Project, load_project
+from core.repo_checks import CheckResult, load_check_commands, run_checks
+from core.verdicts import Verdict
 
 SHOWN_OUTPUT_LINES = 60
 # Listed in every product repo's AGENTS.md as added in stage 02.

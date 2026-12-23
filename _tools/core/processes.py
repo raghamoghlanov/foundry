@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 
-from foundry_lib.errors import FoundryError
+from core.errors import FoundryError
 
 
 def run(command: list[str] | str, cwd: Path, check: bool = True,

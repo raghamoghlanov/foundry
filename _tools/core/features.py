@@ -2,10 +2,10 @@
 from enum import StrEnum
 from pathlib import Path
 
-from foundry_lib.errors import FoundryError
-from foundry_lib.frontmatter import read_markdown
-from foundry_lib.projects import Project
-from foundry_lib.slugs import check_slug
+from core.errors import FoundryError
+from core.frontmatter import read_markdown
+from core.projects import Project
+from core.slugs import check_slug
 
 
 class FeatureStatus(StrEnum):

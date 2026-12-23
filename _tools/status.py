@@ -8,12 +8,12 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from foundry_lib.command_line import run_tool
-from foundry_lib.features import FeatureStatus, list_feature_folders, read_feature_status
-from foundry_lib.frontmatter import read_markdown
-from foundry_lib.projects import Project, ProjectStatus, load_all_projects
-from foundry_lib.run_lock import read_lock_holder
-from foundry_lib.tickets import Ticket, TicketStatus, load_tickets
+from core.command_line import run_tool
+from core.features import FeatureStatus, list_feature_folders, read_feature_status
+from core.frontmatter import read_markdown
+from core.projects import Project, ProjectStatus, load_all_projects
+from core.run_lock import read_lock_holder
+from core.tickets import Ticket, TicketStatus, load_tickets
 
 NEXT_STEP_BY_FEATURE_STATUS = {
     FeatureStatus.GRILLING: "stages/01_grill_with_docs",

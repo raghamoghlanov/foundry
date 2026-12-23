@@ -1,8 +1,8 @@
 """The git operations Foundry's tools need."""
 from pathlib import Path
 
-from foundry_lib.config import ROOT
-from foundry_lib.processes import run
+from core.config import ROOT
+from core.processes import run
 
 MAIN_BRANCH = "main"  # the branch every product repo merges into
 

@@ -20,10 +20,10 @@ type: policy
 
 ## Modules and boundaries
 - One command per file in `_tools/`; the ICM structure tools (links, indexes) sit in `_tools/icm/`. Its docstring says what it does and how to run it, and doubles as its `--help`.
-- Code that several tools share goes in `_tools/foundry_lib/`, one topic per file: a file holds only closely related functions. Put a helper in the file that owns its topic, or start a new one.
-- Import from the file that owns the function (`from foundry_lib.tickets import load_tickets`). `foundry_lib/__init__.py` re-exports nothing.
-- In `foundry_lib`, a leading underscore marks a function or method used only inside its own file.
-- The tools in `_tools/icm/` use the standard library only and import nothing from `foundry_lib`, so they can go back into any ICM workspace unchanged. In Foundry they run with `uv run`, like every other tool.
+- Code that several tools share goes in `_tools/core/`, one topic per file: a file holds only closely related functions. Put a helper in the file that owns its topic, or start a new one.
+- Import from the file that owns the function (`from core.tickets import load_tickets`). `core/__init__.py` re-exports nothing.
+- In `core`, a leading underscore marks a function or method used only inside its own file.
+- The tools in `_tools/icm/` use the standard library only and import nothing from `core`, so they can go back into any ICM workspace unchanged. In Foundry they run with `uv run`, like every other tool.
 
 ## Functions
 - Type hints on every parameter and return value, except in tests.
@@ -34,9 +34,10 @@ type: policy
 - Let unexpected errors crash with their traceback. Never catch a bare `Exception`.
 
 ## Testing
+- Tests sit in a `tests/` folder next to the code they cover: `_tools/core/tests/`, `_tools/icm/tests/`, and `_tools/tests/` for the commands directly in `_tools/`. One test file per topic or tool.
 - `uv run pytest` and `uv run ruff check` pass, and `uv run _tools/icm/links.py` reports 0 broken.
 - Every behaviour change or bug fix comes with a test that fails without it.
-- A test of a tool runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
+- A test of a command in `_tools/` runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
 
 ## Dependencies
 - Prefer the standard library. Add a package only where it earns its place, as PyYAML does for frontmatter, and ask the owner first.

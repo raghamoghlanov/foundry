@@ -8,8 +8,8 @@ import subprocess
 import sys
 from enum import StrEnum
 
-from foundry_lib.command_line import run_tool
-from foundry_lib.config import load_config
+from core.command_line import run_tool
+from core.config import load_config
 
 MACOS_NOTIFICATION_SCRIPT = """on run argv
 display notification (item 2 of argv) with title (item 1 of argv)

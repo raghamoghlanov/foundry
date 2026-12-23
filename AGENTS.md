@@ -20,7 +20,7 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 | `projects/` | the project records: brief, repo path, status (index: `projects/_index.md`). Kept on this machine, not in git |
 | `_shared/` | factory reference: `foundry.toml`, review policy, stack templates |
 | `_templates/` | blank starters the tools stamp out |
-| `_tools/` | scripts, run with `uv run _tools/<name>.py`; ICM structure tools are in `icm/` (`links.py` checks every link, `write_index.py` writes `_index.md` files); shared helpers are in `foundry_lib/`, one topic per file |
+| `_tools/` | scripts, run with `uv run _tools/<name>.py`; ICM structure tools are in `icm/` (`links.py` checks every link, `write_index.py` writes `_index.md` files); shared helpers are in `core/`, one topic per file |
 | `.agents/skills/` | vendored skills; `UPSTREAM.md` lists every local edit |
 
 ## Route by what just happened
