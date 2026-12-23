@@ -35,7 +35,7 @@ type: policy
 
 ## Testing
 - Tests sit in a `tests/` folder next to the code they cover: `_tools/core/tests/`, `_tools/icm/tests/`, and `_tools/tests/` for the commands directly in `_tools/`. One test file per topic or tool.
-- `uv run pytest` and `uv run ruff check` pass, and `uv run _tools/icm/links.py` reports 0 broken.
+- `uv run poe check` passes: Ruff, the link check (0 broken) and every test.
 - Every behaviour change or bug fix comes with a test that fails without it.
 - A test of a command in `_tools/` runs the real command on a throwaway Foundry with the fake agent CLI. Tests never call a model, GitHub or the network.
 

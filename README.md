@@ -413,7 +413,7 @@ Follow along in `{repo}/features/{feature}/run-log.md` and the transcripts in `.
 ## Working on Foundry itself
 
 - Code in `_tools/` follows [`CODING_STANDARDS.md`](CODING_STANDARDS.md).
-- Before committing: `uv run pytest`, `uv run ruff check`, and `uv run _tools/icm/links.py` (0 broken).
+- Before committing: `uv run poe check`. It runs `lint`, `links` and `test` in turn; each also runs alone, such as `uv run poe test`. `uv run poe fix` applies Ruff's automatic fixes. The tasks are defined in [`pyproject.toml`](pyproject.toml).
 - Changing stages, contracts or folders goes through the [`icm-architect`](.agents/skills/icm-architect/SKILL.md) skill and needs the owner's approval of the new structure.
 
 ---
