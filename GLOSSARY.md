@@ -104,7 +104,7 @@ _Avoid_: Unblocked ticket, open ticket
 ### Ticket loop
 
 **Ticket loop**:
-The unattended run that implements, reviews and merges the **Ready tickets** of one **Feature**, one at a time, until none is left.
+The unattended run that implements, reviews and merges the **Ready tickets** of one **Feature**, one at a time, until none is left. A **Project** has at most one running; different projects can run theirs in parallel.
 _Avoid_: Build, job, batch
 
 **Runner**:

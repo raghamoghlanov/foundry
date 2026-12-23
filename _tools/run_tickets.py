@@ -10,7 +10,7 @@ For each ready ticket, lowest id first:
 When every ticket is done and main is green, a fresh agent runs stage 07, the runner puts its
 code map into the repo's AGENTS.md, and the feature is done. A bad map never holds a feature back.
 Only this runner changes ticket status, merges and pushes during the loop. One ticket loop at a time
-across all projects (.run/lock). Agent transcripts go to .run/logs/<slug>/<feature>/.
+in each project (.run/locks/<slug>.json); different projects can run in parallel. Agent transcripts go to .run/logs/<slug>/<feature>/.
 """
 import shutil
 from pathlib import Path

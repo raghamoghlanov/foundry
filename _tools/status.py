@@ -12,7 +12,7 @@ from core.command_line import run_tool
 from core.features import FeatureStatus, list_feature_folders, read_feature_status
 from core.frontmatter import read_markdown
 from core.projects import Project, ProjectStatus, load_all_projects
-from core.run_lock import read_lock_holder
+from core.run_lock import list_lock_holders
 from core.tickets import Ticket, TicketStatus, load_tickets
 
 NEXT_STEP_BY_FEATURE_STATUS = {
@@ -67,11 +67,10 @@ def describe_feature(feature_name: str, status: str, tickets: list[Ticket]) -> s
     return f"{description} [{tally}]"
 
 
-def report_running_loop(report: Report) -> None:
-    holder = read_lock_holder()
-    if holder:
-        report.running.append(
-            f"{holder['project']}/{holder['feature']} (pid {holder['pid']}, since {holder['started']})")
+def report_running_loops(report: Report) -> None:
+    report.running.extend(
+        f"{holder['project']}/{holder['feature']} (pid {holder['pid']}, since {holder['started']})"
+        for holder in list_lock_holders())
 
 
 def report_project(report: Report, project: Project) -> None:
@@ -112,7 +111,7 @@ def print_report(report: Report) -> None:
 
 def main() -> None:
     report = Report()
-    report_running_loop(report)
+    report_running_loops(report)
     for project in load_all_projects():
         report_project(report, project)
     print_report(report)

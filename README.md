@@ -71,7 +71,7 @@ The stage contract (L2) is the control point. Its **Inputs** list names exactly 
 | [`_templates/`](_templates/) | blank starters the tools stamp out |
 | [`_tools/`](_tools/) | Python scripts, run with `uv run _tools/<name>.py` |
 | [`.agents/skills/`](.agents/skills/) | vendored agent skills (`.claude/skills` is a symlink to it) |
-| `.run/` | runtime only: the run lock and agent transcripts under `.run/logs/`. Ignored by git |
+| `.run/` | runtime only: the run locks and agent transcripts under `.run/logs/`. Ignored by git |
 
 </details>
 
@@ -188,7 +188,7 @@ flowchart TD
 - Agents never push, merge or change a status. The runner does all of that.
 - Agents run from an allowlist, not with permissions bypassed. A command outside the list leaves the ticket stuck, with the command named in it.
 - The caps (3 implement attempts, 2 fix rounds, 45 minutes per agent run) live in [`foundry.toml`](_shared/foundry.toml). The pass rule lives in [`review-policy.md`](_shared/review-policy.md).
-- Only one loop runs at a time across all projects (`.run/lock`). Transcripts go to `.run/logs/{slug}/{feature}/`.
+- Each project runs one loop at a time (`.run/locks/{slug}.json`). Loops in different projects can run in parallel, and share your agent CLI's usage limits. Transcripts go to `.run/logs/{slug}/{feature}/`.
 
 </details>
 

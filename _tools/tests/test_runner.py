@@ -5,6 +5,14 @@ import os
 import pytest
 
 
+def write_live_lock(world, slug):
+    """A lock held by a process that is alive: this test run."""
+    lock = world.root / ".run" / "locks" / f"{slug}.json"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_text(json.dumps({"pid": os.getpid(), "project": slug, "feature": "mvp", "started": "now"}))
+    return lock
+
+
 def start_building(world, *tickets):
     for ticket in tickets:
         world.add_ticket(*ticket)
@@ -22,7 +30,7 @@ def test_happy_path_merges_in_dependency_order(world):
     merges = world.git("log", "--merges", "--format=%s").splitlines()
     assert merges == ["02: Ticket 02", "01: Ticket 01"]
     assert world.git("branch", "--list", "01-first") == ""
-    assert not (world.root / ".run" / "lock").exists()
+    assert list((world.root / ".run" / "locks").iterdir()) == []
 
 
 def test_red_check_leaves_ticket_stuck_after_three_attempts(world):
@@ -63,14 +71,27 @@ def test_agent_without_commits_counts_as_failed_attempt(world):
     assert "I cannot do this ticket." in (world.repo / "features/mvp/tickets/01-first.md").read_text()
 
 
-def test_live_lock_refuses_a_second_loop(world):
+def test_live_lock_refuses_a_second_loop_in_the_same_project(world):
     start_building(world, ("01", "first"))
-    lock = world.root / ".run" / "lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    lock.write_text(json.dumps({"pid": os.getpid(), "project": "other", "feature": "x", "started": "now"}))
+    write_live_lock(world, "demo")
     result = world.run_tool("run_tickets", "demo", "mvp", check=False)
     assert result.returncode == 1 and "already running" in result.stderr
     assert world.agent_calls() == []
+
+
+def test_loop_runs_while_another_project_has_one(world):
+    start_building(world, ("01", "first"))
+    other_lock = write_live_lock(world, "other")
+    world.run_tool("run_tickets", "demo", "mvp")
+    assert world.status_of("features/mvp/feature.md") == "done"
+    assert other_lock.exists()
+
+
+def test_status_lists_every_running_loop(world):
+    write_live_lock(world, "demo")
+    write_live_lock(world, "other")
+    report = world.run_tool("status").stdout
+    assert "demo/mvp (pid" in report and "other/mvp (pid" in report
 
 
 def test_loop_refuses_a_feature_that_is_not_building(world):
