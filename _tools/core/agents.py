@@ -1,4 +1,5 @@
 """Start an agent CLI on one stage and keep its transcript."""
+import json
 import subprocess
 import tomllib
 from dataclasses import dataclass
@@ -124,14 +125,17 @@ class AgentLauncher:
             if part == "{prompt}":
                 command.append(prompt)
             elif part == "{allowlist}":
-                command.extend(self._allowed_tools(cli))
+                command.extend(cli.get("tools", []) + self._allow_rules(cli))
+            elif part == "{allow_settings}":
+                command.append(json.dumps({"permissions": {"allow": self._allow_rules(cli)}}))
             else:
                 command.append(part.replace("{repo}", str(self.project.repo)).replace("{foundry}", str(ROOT)))
         return command
 
-    def _allowed_tools(self, cli: dict) -> list[str]:
+    def _allow_rules(self, cli: dict) -> list[str]:
+        """Every allowed command, spelled the way this CLI's allow_rule says."""
         allowed_commands = self.config.get("allow", {}).get("commands", []) + self._stack_commands()
-        return cli.get("tools", []) + [f"Bash({command}:*)" for command in allowed_commands]
+        return [cli["allow_rule"].format(command=command) for command in allowed_commands]
 
     def _stack_commands(self) -> list[str]:
         """The extra commands the project's stack allows, if it has an allowlist."""

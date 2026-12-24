@@ -357,9 +357,9 @@ Most come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), 
 
 | Agent | CLI | Status |
 |---|---|---|
-| Claude Code | `claude` | tested end to end, and the default for every role |
+| Claude Code | `claude` | tested end to end, and the default for implementing and mapping |
 | Codex | `codex` | configured in `foundry.toml`, not yet tested |
-| Antigravity | `agy` | configured in `foundry.toml`, not yet tested |
+| Antigravity | `agy` | the default reviewer; tested on small reviews in a throwaway repo, not yet in a full ticket loop |
 
 Another agent can be added as a `[cli.<name>]` block in `foundry.toml` and named in `[roles]`.
 
@@ -375,7 +375,7 @@ Then edit [`_shared/foundry.toml`](_shared/foundry.toml):
 
 - `repos_root`: the folder new product repos are created in. It defaults to `~/Home/github`; set it to wherever you keep your repos. A leading `~` is expanded, but any other path must be absolute.
 - `github_owner`: leave empty to use the account `gh` is logged in as, or set an org
-- `[roles]`: which CLI implements, reviews and maps. All three default to `claude`.
+- `[roles]`: which CLI implements, reviews and maps. `claude` implements and maps, `agy` reviews; set `review` to `claude` if you do not have `agy`.
 
 Check the install with `uv run _tools/status.py`. On a fresh clone it reports no projects.
 

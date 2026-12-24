@@ -1,5 +1,7 @@
 # Foundry configuration: the one home for paths, roles, caps and agent CLIs.
-# Placeholders in cmd: {prompt} {repo} {foundry} {allowlist} (expands to several arguments).
+# Placeholders in cmd: {prompt} {repo} {foundry}, and the allowed commands as either
+# {allowlist} (the tools, then one argument per command) or {allow_settings} (one --settings JSON).
+# allow_rule spells one allowed command the way that CLI wants it.
 
 repos_root = "~/Home/github"                   # new product repos are created here
 github_owner = ""                              # empty: the account `gh` is logged in as
@@ -21,21 +23,23 @@ max_rows = 20   # above this, the runner suggests a full system map instead of o
 # Commands every headless agent may run, in any stack. Each stack adds its own in
 # _shared/stacks/<stack>/allowlist.toml. Agents never push, merge or reset: the runner does.
 commands = ["git add", "git commit", "git status", "git diff", "git log", "git show",
-            "git rev-parse", "git ls-files", "git rm", "git mv", "ls", "mkdir"]
+            "git rev-parse", "git ls-files", "git rm", "git mv", "ls", "mkdir", "echo"]
 
 [cli.claude]
 cmd = ["claude", "-p", "{prompt}", "--add-dir", "{foundry}",
        "--permission-mode", "acceptEdits", "--allowedTools", "{allowlist}"]
+allow_rule = "Bash({command}:*)"
+# Tools every Claude run gets, ahead of the allowed commands.
+tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "TodoWrite"]
 
 [cli.codex]
 cmd = ["codex", "exec", "-C", "{repo}", "--add-dir", "{foundry}",
        "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "{prompt}"]
 
 [cli.agy]
-cmd = ["agy", "-p", "{prompt}", "--add-dir", "{foundry}", "--mode", "accept-edits", "--sandbox"]
-
-# Tools every Claude run gets; the stack's commands are added as Bash(<cmd>:*).
-tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent", "TodoWrite"]
+cmd = ["agy", "-p", "{prompt}", "--add-dir", "{foundry}", "--mode", "accept-edits", "--sandbox",
+       "--settings", "{allow_settings}"]
+allow_rule = "command({command})"   # a prefix match: command(git diff) allows git diff --stat
 
 [notify]
-channels = ["macos"]   # telegram is a follow-up
+channels = ["macos"]

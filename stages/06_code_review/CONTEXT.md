@@ -14,6 +14,8 @@ One job: judge one ticket's diff against the coding standards and the spec, and 
 Do NOT load: other tickets, `grill.md`, the implementer's transcripts.
 
 ## Process
+Run each shell command on its own, without `&&`, `;` or pipes: one command outside the allowlist can end the whole run. Read files with your file tools, not the shell.
+
 1. Follow `code-review` with fixed point `main` and the ticket plus `spec.md` as the spec. Run the Standards and Spec axes as parallel sub-agents if you can start them; otherwise run them one after the other, Standards first, finishing each report before starting the next.
 2. Apply `_shared/review-policy.md` to decide `pass` or `fail`.
 3. Write the review to `{review_out}` in the shape of `_templates/review.md`: line 1 is exactly `pass` or `fail: <the most important finding>`.
