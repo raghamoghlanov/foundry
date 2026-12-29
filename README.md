@@ -110,16 +110,16 @@ Foundry breaks a few ICM defaults on purpose, and [`CONTEXT.md`](CONTEXT.md) lis
 
 ## The pipeline
 
-| Stage | Job | Runs | Check |
+| Stage | Job | Runs | Checked by |
 |---|---|---|---|
-| [`00_grill_my_idea`](stages/00_grill_my_idea/CONTEXT.md) | turn an idea into a brief | with you, in chat | you approve the brief |
-| [`01_grill_with_docs`](stages/01_grill_with_docs/CONTEXT.md) | open the repo, settle decisions as ADRs and glossary terms | with you | you confirm shared understanding |
-| [`02_scaffold_repository`](stages/02_scaffold_repository/CONTEXT.md) | scaffold code for the chosen stack (new projects only) | with you | `install`, `check`, `build` pass |
-| [`03_to_spec`](stages/03_to_spec/CONTEXT.md) | write the feature spec | with you | you approve the spec |
-| [`04_to_tickets`](stages/04_to_tickets/CONTEXT.md) | cut the spec into tracer-bullet tickets | with you | you approve the breakdown |
-| [`05_implement`](stages/05_implement/CONTEXT.md) | build one ticket, test-first, on its branch | headless, fresh agent | the runner's repo checks pass |
-| [`06_code_review`](stages/06_code_review/CONTEXT.md) | review that ticket's diff cold | headless, fresh agent | `review.md` line 1 says `pass` |
-| [`07_map_code`](stages/07_map_code/CONTEXT.md) | redraw the code map in the product repo's `AGENTS.md` | headless, once per feature | every mapped path exists |
+| [`00_grill_my_idea`](stages/00_grill_my_idea/CONTEXT.md) | turn an idea into a brief | with you, in chat | you |
+| [`01_grill_with_docs`](stages/01_grill_with_docs/CONTEXT.md) | open the repo, settle decisions as ADRs and glossary terms | with you | you |
+| [`02_scaffold_repository`](stages/02_scaffold_repository/CONTEXT.md) | scaffold code for the chosen stack (new projects only) | with you | tool |
+| [`03_to_spec`](stages/03_to_spec/CONTEXT.md) | write the feature spec | with you | you |
+| [`04_to_tickets`](stages/04_to_tickets/CONTEXT.md) | cut the spec into tracer-bullet tickets | with you | you |
+| [`05_implement`](stages/05_implement/CONTEXT.md) | build one ticket, test-first, on its branch | headless, fresh agent | runner |
+| [`06_code_review`](stages/06_code_review/CONTEXT.md) | review that ticket's diff cold | headless, fresh agent | review |
+| [`07_map_code`](stages/07_map_code/CONTEXT.md) | redraw the code map in the product repo's `AGENTS.md` | headless, once per feature | runner |
 
 - **New project:** 00 → 01 → 02 → 03 → 04 → ticket loop (05/06) → 07. The MVP is the first feature, `features/mvp/`.
 - **New feature:** 01 → 03 → 04 → ticket loop (05/06) → 07. Always started from Foundry, never in the product repo.

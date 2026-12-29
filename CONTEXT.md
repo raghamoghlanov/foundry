@@ -5,22 +5,22 @@ type: pipeline
 
 Grill the idea, open the repo, scaffold it, specify a feature, cut it into tickets, then build and review each ticket unattended and map the finished code.
 
-| Stage | Job | Check |
+| Stage | Job | Checked by |
 |---|---|---|
-| `00_grill_my_idea` | turn an idea into a brief | owner approves |
-| `01_grill_with_docs` | open the repo, settle decisions as ADRs | owner confirms shared understanding |
-| `02_scaffold_repository` | scaffold code for the chosen stack | `install`, `check`, `build` pass |
-| `03_to_spec` | write the feature spec | owner approves |
-| `04_to_tickets` | cut the spec into tickets | owner approves |
-| `05_implement` | build one ticket on its branch | the runner's repo checks pass |
-| `06_code_review` | review that ticket cold | `review.md` line 1 says `pass` |
-| `07_map_code` | redraw the code map in the repo's `AGENTS.md`, once per finished feature | every mapped path exists |
+| `00_grill_my_idea` | turn an idea into a brief | owner |
+| `01_grill_with_docs` | open the repo, settle decisions as ADRs | owner |
+| `02_scaffold_repository` | scaffold code for the chosen stack | tool |
+| `03_to_spec` | write the feature spec | owner |
+| `04_to_tickets` | cut the spec into tickets | owner |
+| `05_implement` | build one ticket on its branch | runner |
+| `06_code_review` | review that ticket cold | review |
+| `07_map_code` | redraw the code map in the repo's `AGENTS.md`, once per finished feature | runner |
 
 - **New project:** 00 → 01 → 02 → 03 → 04 → ticket loop (05/06) → 07. The MVP is the first feature, `features/mvp/`.
 - **New feature:** 01 → 03 → 04 → ticket loop (05/06) → 07. Always started here, never in the product repo.
 - **Stuck ticket:** [ops/unblock](ops/unblock/CONTEXT.md), whenever a ticket is `ready-for-human`.
 
-Each stage's own `CONTEXT.md` holds its inputs, process, outputs and check.
+Each stage's own `CONTEXT.md` holds its inputs, process, outputs and check. Its `## Check` section is the one that counts; the table above only says who or what decides it.
 
 ## Factory and project
 - Factory (stable, every run): `_shared/`, `_templates/`, `.agents/skills/`, the stage contracts.

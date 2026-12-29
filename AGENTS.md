@@ -27,11 +27,11 @@ An ICM software factory: it turns a polished idea into a private GitHub reposito
 
 | If | Go to | Stop at |
 |---|---|---|
-| the owner has a new idea | [00_grill_my_idea](stages/00_grill_my_idea/CONTEXT.md) | owner approves the brief |
-| brief approved, or a new feature for a project | [01_grill_with_docs](stages/01_grill_with_docs/CONTEXT.md) | owner confirms shared understanding |
-| feature status `scaffolding` | [02_scaffold_repository](stages/02_scaffold_repository/CONTEXT.md) | `check_repo.py` passes |
-| feature status `spec` | [03_to_spec](stages/03_to_spec/CONTEXT.md) | owner approves the spec |
-| feature status `tickets` | [04_to_tickets](stages/04_to_tickets/CONTEXT.md) | owner approves the breakdown |
+| the owner has a new idea | [00_grill_my_idea](stages/00_grill_my_idea/CONTEXT.md) | the stage check |
+| brief approved, or a new feature for a project | [01_grill_with_docs](stages/01_grill_with_docs/CONTEXT.md) | the stage check |
+| feature status `scaffolding` | [02_scaffold_repository](stages/02_scaffold_repository/CONTEXT.md) | the stage check |
+| feature status `spec` | [03_to_spec](stages/03_to_spec/CONTEXT.md) | the stage check |
+| feature status `tickets` | [04_to_tickets](stages/04_to_tickets/CONTEXT.md) | the stage check |
 | feature status `building` | `uv run _tools/run_tickets.py {slug} {feature}` in the background ([05](stages/05_implement/CONTEXT.md), [06](stages/06_code_review/CONTEXT.md), then [07](stages/07_map_code/CONTEXT.md)) | the runner's notification |
 | a ticket is `ready-for-human` | [unblock](ops/unblock/CONTEXT.md) | ticket back to `ready-for-agent` |
 | changing Foundry's own structure (stages, contracts, folders) | [icm-architect](.agents/skills/icm-architect/SKILL.md) | owner approves the structure, `uv run _tools/icm/links.py` reports 0 broken |
